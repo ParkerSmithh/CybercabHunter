@@ -61,7 +61,7 @@ console.log('2. Coverage is measured from the polygon');
   const measured = sqMi(shared);
   check(`measured area (${measured.toFixed(1)} mi²) is within 0.5% of the reported 689`, Math.abs(measured - 689) / 689 < 0.005);
   check('the server shows the reported 689', serviceAreaFor('austin').zone.square_miles === 689);
-  check('up about 56.6% from 440; 837 with Dallas', Math.abs(689 / 440 - 1.566) < 0.001 && SERVICE_AREAS.reduce((n, a) => n + a.zone.square_miles, 0) === 837);
+  check('up about 56.6% from 440; 839 with Dallas', Math.abs(689 / 440 - 1.566) < 0.001 && SERVICE_AREAS.reduce((n, a) => n + a.zone.square_miles, 0) === 839);
   check('the wait-time model uses it', /areaSqMi: 689,/.test(read('public/js/calc.js')));
   check('the app\'s model uses it', /"austin": 689\.0/.test(read('ios-native/CybercabHunter/Features/Simulation/SimulationCalc.swift')));
   check('the Zones page shows it', /countUp\(document\.getElementById\('coverageOut'\), [^\n]+zone\.square_miles\)/.test(read('public/infrastructure.html')));

@@ -17,7 +17,7 @@
       center: { lat: 32.80, lon: -96.80 }, mapBounds: { minLon: -96.93, minLat: 32.73, maxLon: -96.70, maxLat: 32.96 },
       status: 'live', cameraSource: 'TxDOT', cybercabSince: '2026-11-19',
       bbox: { minLon: -97.20, minLat: 32.55, maxLon: -96.45, maxLat: 33.15 },
-      zone: { square_miles: 148, in_service_since: '2026-04-18', hours: HOURS, hoursAsOf,
+      zone: { square_miles: 150, in_service_since: '2026-04-18', hours: HOURS, hoursAsOf,
         description: 'Dallas from downtown north past I-635 to the edges of Carrollton, Farmers Branch, Addison and Richardson, including Highland Park and Love Field.' }
     }
   ];
