@@ -77,14 +77,75 @@ const CCC = (() => {
       }
     });
 
-    if (activeLink && indicator) {
+    const place = () => {
       const navRect = indicator.parentElement.getBoundingClientRect();
       const linkRect = activeLink.getBoundingClientRect();
+      indicator.classList.toggle('is-active', linkRect.width > 0);   // 0: the tabs are hidden at this size
+      if (!linkRect.width) return;
       indicator.style.left = '0px';
       indicator.style.width = linkRect.width + 'px';
       indicator.style.transform = `translateX(${linkRect.left - navRect.left}px)`;
-      indicator.classList.add('is-active');
+    };
+    if (activeLink && indicator) {
+      place();
+      // The tabs' spacing follows the window (css/site-nav.css).
+      window.addEventListener('resize', place);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(place).catch(() => {});
     }
+  }
+
+  /* ---------------- Header menu (css/site-nav.css) ----------------
+     The same six pages as the header tabs, for windows too narrow for them.
+     Closes on a choice, a click outside, Escape, focus leaving it, or the
+     window growing back to the tabs. */
+  function initSiteMenu() {
+    const btn = document.getElementById('siteMenuButton');
+    const header = btn && btn.closest('header');
+    const tabs = header && header.querySelector('.site-nav');
+    if (!tabs) return;
+    const menu = document.createElement('nav');
+    menu.id = 'siteMenu';
+    menu.className = 'site-menu';
+    menu.setAttribute('aria-label', 'Primary');
+    tabs.querySelectorAll('a[data-nav]').forEach(a => {
+      const link = document.createElement('a');
+      link.href = a.getAttribute('href');
+      link.textContent = a.textContent.trim();
+      menu.appendChild(link);
+    });
+    header.appendChild(menu);
+    const links = [...menu.querySelectorAll('a')];
+    const isOpen = () => menu.classList.contains('is-open');
+    const sources = [...tabs.querySelectorAll('a[data-nav]')];
+    // The current page, as the tabs mark it (a rider page sets its own later).
+    const sync = () => links.forEach((l, i) => {
+      if (sources[i].hasAttribute('aria-current')) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current');
+    });
+    sync();
+    const set = (open, refocus) => {
+      if (open) sync();
+      menu.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+      if (!open && refocus) btn.focus();
+    };
+    btn.addEventListener('click', () => set(!isOpen()));
+    menu.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+    document.addEventListener('click', e => { if (isOpen() && !menu.contains(e.target) && !btn.contains(e.target)) set(false); });
+    document.addEventListener('keydown', e => {
+      if (!isOpen()) return;
+      if (e.key === 'Escape') { set(false, true); return; }
+      const at = links.indexOf(document.activeElement);
+      if (at === -1 && document.activeElement !== btn) return;
+      const go = { ArrowDown: at + 1, ArrowUp: at === -1 ? links.length - 1 : at - 1, Home: 0, End: links.length - 1 }[e.key];
+      if (go === undefined) return;
+      e.preventDefault();
+      links[(go + links.length) % links.length].focus();
+    });
+    header.addEventListener('focusout', e => { if (isOpen() && e.relatedTarget && !menu.contains(e.relatedTarget) && e.relatedTarget !== btn) set(false); });
+    // A size where the button is hidden (tabs or bottom bar): start closed next time.
+    window.addEventListener('resize', () => { if (isOpen() && getComputedStyle(btn).display === 'none') set(false); });
+    window.addEventListener('pageshow', e => { if (e.persisted) set(false); });
   }
 
   /* ---------------- Reveal on scroll ---------------- */
@@ -1735,6 +1796,7 @@ const CCC = (() => {
 
   function init() {
     initNav();
+    initSiteMenu();
     initRubberSegments();
     initSquishSwitches();
     initReveal();
