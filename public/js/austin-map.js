@@ -46,17 +46,17 @@ window.CCCAustinMap = (function () {
     [-97.836399, 30.357210], [-97.885771, 30.338962]
   ];
 
-  // The Dallas service zone (lng, lat). Expanded Nov 2026, north past I-635 to
+  // The Dallas service zone (lng, lat), expanded Nov 2026 north past I-635 to
   // the edges of Carrollton, Farmers Branch, Addison and Richardson, with Love
-  // Field now inside: reconstructed from two of Tesla's maps (no official
-  // coordinates), calibrated on the previous boundary's exact coordinates. The
-  // southern part is the previous boundary, unchanged. About 148 mi² measured
-  // (docs/verification/dallas-zone-expansion).
+  // Field inside. An estimate reconstructed from two of Tesla's maps (no official
+  // coordinates). Corrected Dec 2026: the whole outline calibrated on highways;
+  // about 149.7 mi² measured, shown as 150
+  // (docs/verification/dallas-zone-expansion/accuracy-2026-12).
   const DALLAS_SERVICE_ZONE = [
-    [-96.92316, 32.81619], [-96.89899, 32.82199], [-96.8755, 32.84569], [-96.87175, 32.85335],
-    [-96.90215, 32.95459], [-96.85089, 32.95377], [-96.84441, 32.9551], [-96.71917, 32.95555],
-    [-96.70955, 32.88203], [-96.72921, 32.81363], [-96.73726, 32.77976], [-96.75284, 32.76381],
-    [-96.78562, 32.74318], [-96.81481, 32.73566], [-96.92172, 32.74695], [-96.92316, 32.81619]
+    [-96.924340, 32.816049], [-96.899732, 32.822112], [-96.876124, 32.845843], [-96.872298, 32.853623],
+    [-96.902763, 32.955494], [-96.851272, 32.954636], [-96.844604, 32.955984], [-96.718697, 32.956329],
+    [-96.709090, 32.882526], [-96.728583, 32.813894], [-96.737422, 32.779712], [-96.751782, 32.764251],
+    [-96.786576, 32.742476], [-96.815170, 32.735153], [-96.922504, 32.746592], [-96.924340, 32.816049]
   ];
 
   // The service zone in gold: a light wash (the streets show through), a soft

@@ -1,6 +1,6 @@
 # Dallas service zone expansion (Nov 2026)
 
-> **Corrected Dec 2026.** Some accuracy figures here were wrong; they are corrected below. A road-based check found the polygon off by 59–119 m at the new corners: see `accuracy-2026-12/README.md`.
+> **Corrected Dec 2026.** Some accuracy figures here were wrong; they are corrected below. A road-based check found the polygon off by 59–119 m at the new corners: see `accuracy-2026-12/README.md`. The polygon was then corrected (149.7 mi², shown as 150); the rest of this page describes the Nov 2026 version.
 
 The boundary in the code is **reconstructed from two map images, not official coordinates**. Tesla hasn't published coordinates or an area figure, so it's a close approximation.
 

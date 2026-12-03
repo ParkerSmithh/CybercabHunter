@@ -51,17 +51,18 @@ console.log('1. One boundary on both platforms');
   for (let i = 0; i + 1 < dallas.length; i++) for (let j = i + 2; j + 1 < dallas.length; j++) if (!(i === 0 && j + 2 === dallas.length) && segmentsCross(dallas[i], dallas[i + 1], dallas[j], dallas[j + 1])) crossing++;
   check('a simple polygon: no edge crosses another', crossing === 0);
   check('15 vertices', dallas.length === 16);
-  check('the Nov 2026 Dallas ring, unchanged', key(dallas) === '[[-96.92316,32.81619],[-96.89899,32.82199],[-96.8755,32.84569],[-96.87175,32.85335],[-96.90215,32.95459],[-96.85089,32.95377],[-96.84441,32.9551],[-96.71917,32.95555],[-96.70955,32.88203],[-96.72921,32.81363],[-96.73726,32.77976],[-96.75284,32.76381],[-96.78562,32.74318],[-96.81481,32.73566],[-96.92172,32.74695],[-96.92316,32.81619]]');
+  check('the corrected Dec 2026 ring', key(dallas) === '[[-96.92434,32.816049],[-96.899732,32.822112],[-96.876124,32.845843],[-96.872298,32.853623],[-96.902763,32.955494],[-96.851272,32.954636],[-96.844604,32.955984],[-96.718697,32.956329],[-96.70909,32.882526],[-96.728583,32.813894],[-96.737422,32.779712],[-96.751782,32.764251],[-96.786576,32.742476],[-96.81517,32.735153],[-96.922504,32.746592],[-96.92434,32.816049]]');
+  check('it is the ring the accuracy check proposed', key(dallas) === key(JSON.parse(read('docs/verification/dallas-zone-expansion/accuracy-2026-12/proposed-ring-whole-outline.json'))));
 }
 
 console.log('2. Coverage is measured from the polygon');
 {
   const measured = sqMi(dallas), before = sqMi(PREVIOUS);
-  check(`measured area (${measured.toFixed(1)} mi²) is about 148`, Math.abs(measured - 147.9) < 0.5);
+  check(`measured area (${measured.toFixed(1)} mi²) is about 150`, Math.abs(measured - 149.7) < 0.2);
   check(`the previous zone measured about 80 mi² (${before.toFixed(1)})`, Math.abs(before - 80.1) < 0.5);
   check('the server reports the measured figure', serviceAreaFor('dallas').zone.square_miles === Math.round(measured));
-  check('the app\'s wait-time model uses it', /"dallas": 148\.0/.test(read('ios-native/CybercabHunter/Features/Simulation/SimulationCalc.swift')));
-  check('the website\'s wait-time model reads it from the shared config', /DALLAS_AREA_SQ_MI = cityFacts\('dallas'\)\?\.zone\.square_miles \?\? 148;/.test(read('public/js/calc.js')));
+  check('the app\'s wait-time model uses it', /"dallas": 150\.0/.test(read('ios-native/CybercabHunter/Features/Simulation/SimulationCalc.swift')));
+  check('the website\'s wait-time model reads it from the shared config', /DALLAS_AREA_SQ_MI = cityFacts\('dallas'\)\?\.zone\.square_miles \?\? 150;/.test(read('public/js/calc.js')));
   check('the Zones page counts it up from the shared config', /countUp\(document\.getElementById\('dalCoverageOut'\), [^\n]+key === 'dallas'\)\.zone\.square_miles\)/.test(read('public/infrastructure.html')));
   // Both cities' areas are reconstructions, so every display says "est." and the Zones panels say why.
   const zonesPage = read('public/infrastructure.html');
@@ -73,12 +74,21 @@ console.log('2. Coverage is measured from the polygon');
 
 console.log('3. The expansion, as the reference images show it');
 {
-  // The southern part is the previous boundary, vertex for vertex (the east elbow
-  // round to the west corner), so no area the zone covered is lost.
-  const south = PREVIOUS.slice(11, 18).map(key), now = dallas.map(key);
-  const at = now.indexOf(south[0]);
-  check('the southern boundary is the previous one, unchanged', at !== -1 && south.every((p, k) => now[at + k] === p));
-  check('every previous vertex is inside the new zone or on its boundary', PREVIOUS.every(p => now.includes(key(p)) || inside(p, dallas)));
+  // The old boundary's own corners were up to 119 m off real roads, so the
+  // corrected south follows the drawn line, within 130 m of the old one.
+  const metres = (p, a, b) => {
+    const kx = 111320 * Math.cos(32.8 * Math.PI / 180), ky = 110900, X = q => [(q[0] - p[0]) * kx, (q[1] - p[1]) * ky], [ax, ay] = X(a), [bx, by] = X(b);
+    const t = Math.max(0, Math.min(1, -(ax * (bx - ax) + ay * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)));
+    return Math.hypot(ax + t * (bx - ax), ay + t * (by - ay));
+  };
+  const toRing = p => Math.min(...dallas.slice(1).map((b, i) => metres(p, dallas[i], b)));
+  check('every previous vertex is inside the new zone or within 130 m of it', PREVIOUS.every(p => inside(p, dallas) || toRing(p) < 130));
+  // The Nov 2026 ring, before the correction: every corner moved less than 130 m.
+  const NOV = [[-96.92316, 32.81619], [-96.89899, 32.82199], [-96.8755, 32.84569], [-96.87175, 32.85335], [-96.90215, 32.95459], [-96.85089, 32.95377], [-96.84441, 32.9551], [-96.71917, 32.95555], [-96.70955, 32.88203], [-96.72921, 32.81363], [-96.73726, 32.77976], [-96.75284, 32.76381], [-96.78562, 32.74318], [-96.81481, 32.73566], [-96.92172, 32.74695]];
+  check('a correction, not a new shape: each corner moved 10 to 130 m', NOV.every((p, i) => { const d = Math.hypot((p[0] - dallas[i][0]) * 111320 * Math.cos(32.8 * Math.PI / 180), (p[1] - dallas[i][1]) * 110900); return d > 10 && d < 130; }));
+  const cams = JSON.parse(read('public/data/traffic-cameras.json')).filter(c => c.city === 'dallas');
+  const changed = cams.filter(c => inside([c.lng, c.lat], dallas) !== inside([c.lng, c.lat], [...NOV, NOV[0]]));
+  console.log('cameras', cams.length, 'inside now', cams.filter(c => inside([c.lng, c.lat], dallas)).length, 'before', cams.filter(c => inside([c.lng, c.lat], [...NOV, NOV[0]])).length, changed.map(c => c.camera_id + ' ' + c.name));
   const added = { 'Love Field': [-96.8518, 32.8471], 'Galleria Dallas': [-96.8203, 32.9311], 'Medical City Dallas': [-96.7728, 32.9104], 'LBJ Fwy at the Tollway': [-96.8217, 32.9213], 'LBJ Fwy at US 75': [-96.7685, 32.9228] };
   for (const [name, p] of Object.entries(added)) check(`${name}: inside the new zone, outside the previous one`, inside(p, dallas) && !inside(p, PREVIOUS));
   for (const [name, p] of Object.entries({ 'Downtown Dallas': [-96.797, 32.7767], 'Highland Park': [-96.792, 32.8335], 'Deep Ellum': [-96.7836, 32.7845] })) check(`${name}: still inside`, inside(p, dallas));

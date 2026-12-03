@@ -33,3 +33,4 @@ const home = read('index.html');
 check('both minimaps are labeled estimated, none published', (home.match(/<p>Estimated service zone<\/p>/g) || []).length === 2 && !/[Pp]ublished (service zone|Austin geofence|geofence)/.test(home));
 const swift = f => fs.readFileSync(new URL('../ios-native/CybercabHunter/' + f, import.meta.url), 'utf8');
 check('the app says the same', /"Estimated service zone"/.test(swift('Features/Home/HomeSections.swift')) && !/Published service/.test(swift('Features/Home/HomeSections.swift') + swift('Features/Intents/SiriQuestions.swift')));
+check('a city switch records where it ends, so a later rotation frames that city again', /const frameZone = \(city, bounds\) => \{[\s\S]{0,400}framed = to && /.test(html));
