@@ -33,6 +33,7 @@
 <link rel="preload" href="fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css?v=80">
 <link rel="stylesheet" href="css/brand-type.css?v=5">
+<link rel="stylesheet" href="css/site-nav.css?v=1">
 <link rel="stylesheet" href="css/panel-finish.css?v=1">
 <link rel="stylesheet" href="css/zones-facilities.css?v=1">
 <script src="/js/cities.js?v=5"></script>
@@ -48,7 +49,7 @@
       <img src="/images/brand/cybercab-emblem-128.png?v=b1" srcset="/images/brand/cybercab-emblem-64.png?v=b1 1x, /images/brand/cybercab-emblem-128.png?v=b1 2x, /images/brand/cybercab-emblem-192.png?v=b1 3x" alt="" width="42" height="42" class="brand-mark">
       <span class="brand-word"><span class="brand-cybercab">Cybercab</span><span class="brand-hunter">Hunter</span></span>
     </a>
-    <nav class="hidden lg:flex items-center gap-8 relative">
+    <nav class="site-nav items-center relative" aria-label="Primary">
       <a href="/vehicles" data-nav="vehicles" class="text-sm font-medium text-slate-300 hover:text-white transition-colors py-2">Cars</a>
       <a href="infrastructure.html" data-nav="infrastructure" class="text-sm font-medium text-slate-300 hover:text-white transition-colors py-2">Zones</a>
       <a href="/sightings" data-nav="sightings" class="text-sm font-medium text-slate-300 hover:text-white transition-colors py-2">Sightings</a>
@@ -69,11 +70,14 @@
           <img id="accountAvatarImg" class="w-full h-full rounded-xl object-cover hidden" alt="">
         </button>
       </div>
+      <button id="siteMenuButton" type="button" class="site-menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="siteMenu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+      </button>
     </div>
   </div>
 </header>
 
-<nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 inset-x-0 z-[90] glass border-t border-[rgba(250,224,48,0.15)] flex" style="padding-bottom:var(--safe-bottom,env(safe-area-inset-bottom))" aria-label="Primary">
+<nav id="mobileBottomNav" class="fixed bottom-0 inset-x-0 z-[90] glass border-t border-[rgba(250,224,48,0.15)]" style="padding-bottom:var(--safe-bottom,env(safe-area-inset-bottom))" aria-label="Primary">
   <a href="/vehicles" data-nav="vehicles" class="flex-1 flex flex-col items-center justify-center gap-1 py-2.5 text-slate-400 hover:text-white transition-colors">
     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/> <path d="M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/> <path d="M5 17h-2v-6l2 -5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0h-6m-6 -6h15m-6 0v-5"/></svg>
     <span class="text-[11px] font-semibold">Cars</span>
@@ -418,7 +422,7 @@
 
 <script src="/vendor/maplibre-gl-5.24.0.js"></script>
 <script src="js/calc.js?v=15"></script>
-<script src="js/main.js?v=35"></script>
+<script src="js/main.js?v=36"></script>
 <script src="js/austin-map.js?v=17"></script>
 <script src="js/map-search.js?v=3"></script>
 <script src="js/zones-heatmap.js?v=4"></script>

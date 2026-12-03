@@ -1,0 +1,94 @@
+/* Primary navigation: which control shows the six pages (after brand-type.css).
+   Exactly one of the three is visible at any size:
+
+     tabs       744px and wider: the header tabs. From 1024px exactly as before;
+                744–1023px the gaps, padding, logo and text shrink with the width.
+     menu       below that with a mouse or trackpad (down to 400px), and tablets
+                from 640px: the header menu button (js/main.js initSiteMenu).
+     bottom bar phones: touch screens under 640px, phones on their side (touch,
+                under 500px tall, to 1023px), and any window under 400px.
+
+   Width alone is not enough: a desktop window that runs behind the taskbar hides
+   anything fixed to its bottom edge, so a mouse never depends on the bottom bar.
+   Checked at every width by tests/responsive-nav.test.mjs. */
+
+/* The base: no bottom bar, no menu button, tabs on. */
+#mobileBottomNav{display:none;}
+header .site-nav{display:flex; --nav-gap:2rem; gap:var(--nav-gap);}
+.site-menu-btn, .site-menu{display:none;}
+
+/* Tabs in a narrower window: each value runs from its 744px size to the
+   full-width one at 1024px, so nothing jumps. */
+@media (max-width:1023.98px){
+  header:has(.site-nav) > div{padding-left:clamp(16px, calc(16px + (100vw - 744px) * .0857), 40px); padding-right:clamp(16px, calc(16px + (100vw - 744px) * .0857), 40px);}
+  header .site-nav{--nav-gap:clamp(12px, calc(12px + (100vw - 744px) * .0714), 32px);}
+  header .site-nav a{font-size:clamp(13px, calc(13px + (100vw - 744px) * .00357), 14px); white-space:nowrap;}
+  /* No bottom bar, so no room kept for one. */
+  body:has(#mobileBottomNav){padding-bottom:var(--safe-bottom); scroll-padding-bottom:var(--safe-bottom);}
+  #austinMapWrap, #replayMapWrap{height:calc(100dvh - 6.5rem - var(--safe-bottom, 0px)) !important;}
+}
+@media (min-width:641px) and (max-width:1023.98px){
+  header:has(.site-nav) .brand{--mark:clamp(30px, calc(30px + (100vw - 744px) * .0429), 42px);}
+}
+/* A moderator's Link Tesla Account button keeps its icon and name; its text
+   gives way to the tabs. */
+@media (max-width:1179.98px){
+  header:has(.site-nav) #teslaLinkBtn{font-size:0; gap:0; padding-left:.65rem; padding-right:.65rem;}
+}
+
+/* The menu button. */
+@media (max-width:743.98px){
+  header .site-nav{display:none;}
+  .site-menu-btn{display:inline-flex;}
+  .site-menu{display:block;}
+  header:has(.site-nav) > div > div:last-child{gap:.5rem;}
+}
+@media (max-width:640px){
+  header:has(.site-menu-btn) .brand{--mark:clamp(20px, calc((100vw - 256px) / 5.65), 38px);}
+  header:has(.site-menu-btn):has(#teslaLinkBtn:not(.hidden)) .brand{--mark:clamp(18px, calc((100vw - 316px) / 5.65), 38px);}
+}
+.site-menu-btn{
+  align-items:center; justify-content:center; flex:none; width:40px; height:40px; border-radius:6px;
+  color:rgb(var(--ink)); border:1px solid rgb(250 224 48 / .35);
+  transition:background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.site-menu-btn:hover{background:rgb(var(--ink) / .06);}
+.site-menu-btn[aria-expanded="true"]{border-color:rgb(var(--gold)); color:rgb(var(--gold-ink));}
+.site-menu-btn:focus-visible, .site-menu a:focus-visible{outline:2px solid rgb(var(--gold)); outline-offset:2px;}
+.site-menu-btn svg{width:20px; height:20px;}
+.site-menu-btn path{transition:transform var(--t) var(--ease), opacity var(--t-fast) var(--ease);}
+.site-menu-btn path:nth-child(1){transform-origin:12px 6px;}
+.site-menu-btn path:nth-child(3){transform-origin:12px 18px;}
+.site-menu-btn[aria-expanded="true"] path:nth-child(1){transform:translateY(6px) rotate(45deg);}
+.site-menu-btn[aria-expanded="true"] path:nth-child(2){opacity:0;}
+.site-menu-btn[aria-expanded="true"] path:nth-child(3){transform:translateY(-6px) rotate(-45deg);}
+
+/* The menu: a panel under the header, at its right edge. */
+header .site-menu{
+  position:absolute; top:calc(100% + 8px); right:16px; width:min(260px, calc(100vw - 32px)); padding:6px;
+  max-height:calc(100dvh - 88px); overflow-y:auto; overscroll-behavior:contain;
+  border:1px solid rgb(250 224 48 / .22); border-radius:12px; background:rgb(var(--surface)); box-shadow:0 18px 40px -16px rgb(0 0 0 / .8);
+  opacity:0; visibility:hidden; transform:translateY(-6px);
+  transition:opacity var(--t) var(--ease), transform var(--t) var(--ease), visibility 0s linear var(--t);
+}
+header .site-menu.is-open{opacity:1; visibility:visible; transform:none; transition:opacity var(--t) var(--ease), transform var(--t) var(--ease);}
+.site-menu a{display:flex; align-items:center; min-height:44px; padding:0 14px; border-radius:8px; font-size:15px; color:rgb(var(--n-300)); border-left:2px solid transparent;}
+.site-menu a:hover{background:rgb(var(--ink) / .05); color:rgb(var(--ink));}
+header .site-menu a[aria-current="page"]{color:rgb(var(--gold-ink)) !important; background:rgb(250 224 48 / .08); border-left-color:rgb(var(--gold));}
+@media (prefers-reduced-motion:reduce){ .site-menu-btn path, header .site-menu{transition:none !important;} }
+
+/* Phones: the bottom bar, as it was. */
+@media (max-width:399.98px), (pointer:coarse) and (max-width:639.98px), (pointer:coarse) and (max-height:499.98px) and (max-width:1023.98px){
+  #mobileBottomNav{display:flex;}
+  header .site-nav, .site-menu-btn, header .site-menu{display:none;}
+  header:has(.site-nav) > div{padding-left:1.5rem; padding-right:1.5rem;}
+  header:has(.site-nav) .brand{--mark:42px;}
+  header:has(.site-nav) > div > div:last-child{gap:.75rem;}
+  header:has(.site-nav) #teslaLinkBtn{font-size:.75rem; gap:.5rem;}
+  body:has(#mobileBottomNav){padding-bottom:calc(5rem + var(--safe-bottom)); scroll-padding-bottom:calc(5rem + var(--safe-bottom));}
+  #austinMapWrap, #replayMapWrap{height:calc(100dvh - 10.5rem - var(--safe-bottom, 0px)) !important;}
+}
+@media (max-width:399.98px), (pointer:coarse) and (max-width:639.98px){
+  header:has(.site-nav) > div{padding-left:1rem; padding-right:1rem;}
+  header:has(.site-nav):has(.brand) .brand, header:has(#teslaLinkBtn:not(.hidden)):has(.site-nav) .brand{--mark:clamp(24px, calc((100vw - 190px) / 5.65), 38px);}
+}
