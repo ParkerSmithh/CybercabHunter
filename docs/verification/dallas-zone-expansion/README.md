@@ -1,5 +1,7 @@
 # Dallas service zone expansion (Nov 2026)
 
+> **Corrected Dec 2026.** Some accuracy figures here were wrong; they are corrected below. A road-based check found the polygon off by 59–119 m at the new corners: see `accuracy-2026-12/README.md`.
+
 The boundary in the code is **reconstructed from two map images, not official coordinates**. Tesla hasn't published coordinates or an area figure, so it's a close approximation.
 
 ## Result
@@ -21,16 +23,16 @@ For comparison, press reports from independent measurements of Tesla's map put t
 
 ## Method
 The two images show one boundary. Image 1 has the old line in white and the new one in blue. Image 2 has the new line in red, on a more detailed map.
-1. **Calibrate Image 1 against known coordinates.** Its white "old geofence" line was fitted to the repo's exact old polygon (Web Mercator scale, rotation and offset). Fit: mean 0.2 px (about 2 m), maximum 2 px (about 25 m), at 11.4 m per pixel on the ground.
-   - One stretch was left out: the small northeast notch near Northwest Hwy and US 75. In Tesla's old map that notch is about 1.8 km taller than in the old code, which was digitized from an earlier screenshot. It's inside the new zone, so it doesn't affect the result.
+1. **Calibrate Image 1 against known coordinates.** Its white "old geofence" line was fitted to the repo's exact old polygon (Web Mercator scale, rotation and offset). Fit to the line's centre: mean 14 m, 95% within 47 m, max 60 m. (The first version said mean 2 m; that measured distance to the nearest pixel of a thick line.) This is fit to the old polygon, which is itself off by 16–119 m against real roads.
+   - One stretch was left out: the small northeast notch near Northwest Hwy and US 75. In Tesla's old map that notch is about 1.5 km taller than in the old code, which was digitized from an earlier screenshot. It's inside the new zone, so it doesn't affect the result.
 2. **Fit each blue edge.** Each straight edge is a total-least-squares line through the blue line's pixels (spread about 0.8 px). Consecutive lines were intersected to give the corners.
 3. **Join the new part to the old one.** The blue line meets the old boundary at the west corner (−96.92316, 32.81619) and at the east elbow (−96.72921, 32.81363). Between them, the southern part uses the old coordinates unchanged.
 
 ## Validation
 | Check | Result |
 |---|---|
-| Image 2, red line vs the final polygon (aligned only by scale, rotation and offset; rotation 0.03°) | mean 5 m, 95% within 20 m, max 52 m |
-| Image 2, the DAL airport icon placed by that alignment | 11 m from Love Field's reference point |
+| Image 2, red line vs the final polygon (aligned only by scale, rotation and offset; rotation 0.03°) | to the line's centre: mean 9 m, 95% within 63 m, max 94 m (first published as 5 / 20 / 52, measured to the nearest line pixel) |
+| Image 2, the DAL airport icon placed by that alignment | 127 m from the FAA reference point (first published as 11 m, from a coordinate typed from memory) |
 | Closed, simple (no edge crosses another) | yes |
 | Old zone inside the new one | 100% |
 
@@ -50,8 +52,8 @@ Every area figure on the website and in the app is labelled as an estimate: "Cov
 - **Where the blue line sits.** In Image 1, where the old and new lines coincide (the south), the blue line is drawn about 5 px (about 57 m) outside the white one rather than on top of it.
   - That could be a drawing offset, but it doesn't fit both junctions. The blue line meets the old west corner within 0.5 px, yet passes about 7.6 px outside the east elbow.
   - So the new part uses the blue line as drawn. Pulling it in by 5 px would make the zone 147.0 mi².
-- **Boundary position:** typically within about 20–60 m along the new edges.
-- **Area:** about **±2 mi²**.
+- **Boundary position:** about 56 m from the drawn line on average, up to about 120 m at the corners (first published as 20–60 m).
+- **Area:** about 1–2 mi² low against the drawn outline by road calibration (149.0–149.7 mi²; first published as ±2).
 - **Source accuracy:** this is only as accurate as the two maps. Real geofences can follow streets more closely than these simplified outlines show.
 
 ## Files in this folder
