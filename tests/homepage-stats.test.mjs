@@ -106,7 +106,7 @@ async function run() {
     check('no all-cities totals in the response (the page no longer shows them)', !('all' in A.hero));
     check('Dallas hero: 0 / 0', D.hero.city.vehicles === 0 && D.hero.city.rides === 0);
     check('the private vehicle is nowhere in the response', !/PRIV004/.test(JSON.stringify(A)));
-    check('area: published zone facts and the documented vehicle count', A.area.square_miles === 440 && A.area.in_service_since === '2025-06-22' && A.area.vehicles === 3 && D.area.square_miles === 148);
+    check('area: the zone facts and the documented vehicle count', A.area.square_miles === 689 && A.area.in_service_since === '2025-06-22' && A.area.vehicles === 3 && D.area.square_miles === 148);
   }
 
   console.log('4. Sightings (approved public photo sightings only)');
@@ -208,7 +208,7 @@ async function run() {
     check('Escape dismisses the readout', d.querySelector('.sightings-tooltip').hidden);
     check('chart copies Fleet Growth line weight and fading gold area', d.querySelector('.sightings-area').getAttribute('fill') === 'url(#sightingsGrad)' && d.querySelector('#sightingsGrad stop').getAttribute('stop-opacity') === '0.32');
     check('a LIVE badge on Sightings Activity, with "updated … ago"; no Experimental badge', d.querySelectorAll('#rowSightings .hr-live').length === 1 && /Live · updated/.test(text('rowSightings')) && !/Experimental/.test(text('rowSightings')));
-    check('footnotes name each source', /Zone facts as published/.test(text('rowArea')) && /From contributed ride receipts\./.test(text('rowRides')) && /From approved sightings\./.test(text('rowSightings')) && /From automated camera detections/.test(text('rowSightings')));
+    check('footnotes name each source', /Coverage and zone are estimates reconstructed from Tesla's map, not official coordinates/.test(text('rowArea')) && /From contributed ride receipts\./.test(text('rowRides')) && /From approved sightings\./.test(text('rowSightings')) && /From automated camera detections/.test(text('rowSightings')));
     check('every block has an "About these numbers" note', ['#rowArea', '#rowRides', '#rowSightings'].every(id => d.querySelectorAll(`${id} details.hr-about`).length === 1));
     check('header "See all" links to Fleet ETA and Sightings', ['#rowRides a[href="/simulation?view=eta"]', '#rowSightings a[href="/sightings?city=austin"]'].every(sel => d.querySelector(sel)));
     check('latest sightings as a list: thumbnail, "Cybercab seen at …", time ago, linked', /Cybercab seen at Congress Ave, Austin/.test(text('rowSightings')) && d.querySelector('#rowSightings ol a img') && /\dh ago/.test(text('rowSightings')));

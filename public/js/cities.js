@@ -6,11 +6,11 @@
   const SERVICE_AREAS = [
     {
       key: 'austin', slug: 'austin', name: 'Austin', state: 'TX', timeZone: 'America/Chicago',
-      center: { lat: 30.27, lon: -97.74 }, mapBounds: { minLon: -97.87, minLat: 30.14, maxLon: -97.55, maxLat: 30.46 },
+      center: { lat: 30.27, lon: -97.74 }, mapBounds: { minLon: -97.95, minLat: 30.04, maxLon: -97.47, maxLat: 30.62 },
       status: 'live', cameraSource: 'City of Austin', cybercabSince: '2026-09-03',
-      bbox: { minLon: -98.05, minLat: 30.00, maxLon: -97.45, maxLat: 30.60 },
-      zone: { square_miles: 440, in_service_since: '2025-06-22', hours: HOURS, hoursAsOf,
-        description: 'First Robotaxi market. Launched as an invite pilot, now unsupervised.' }
+      bbox: { minLon: -98.05, minLat: 30.00, maxLon: -97.45, maxLat: 30.70 },
+      zone: { square_miles: 689, in_service_since: '2025-06-22', hours: HOURS, hoursAsOf,
+        description: "First Robotaxi market, now unsupervised. Greater Austin, from Buda's edge north through Pflugerville, Round Rock and Cedar Park to the edges of Leander, Georgetown and Hutto." }
     },
     {
       key: 'dallas', slug: 'dallas', name: 'Dallas', state: 'TX', timeZone: 'America/Chicago',

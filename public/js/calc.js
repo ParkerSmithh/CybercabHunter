@@ -37,7 +37,7 @@ const CCC_CALC = (() => {
 
   // Inputs of the ETA model that are assumptions, not data. Each is a [low, likely, high] band.
   const ETA_ASSUMPTIONS = {
-    areaSqMi: 440.1,                 // the Austin geofence (index.html serviceZoneCoords; expanded Nov 2026, measured from the polygon)
+    areaSqMi: 689,                   // the Austin geofence (expanded Dec 2026; the reported area, as in cities.js)
     deployedShare: [0.4, 0.6, 0.8],  // share of the registry in service at a given time
     speedMph: [18, 22, 28],          // average driving speed to the pickup
     circuity: 1.35,                  // road distance / straight-line distance

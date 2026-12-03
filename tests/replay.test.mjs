@@ -228,7 +228,7 @@ async function run() {
     check('Dallas replays start framed on the Dallas service zone, like Austin', /CITY === 'dallas' \? CCCAustinMap\.DALLAS_SERVICE_ZONE : CCCAustinMap\.SERVICE_ZONE\)/.test(rjs.slice(rjs.indexOf('const zoneBounds'))) && !/DALLAS_BOUNDS/.test(rjs));
     check('Dallas replays draw the Dallas service zone; Austin keeps its own', /CITY === 'dallas' \? CCCAustinMap\.DALLAS_SERVICE_ZONE : CCCAustinMap\.SERVICE_ZONE/.test(rjs));
     const zoneAt = rjs.indexOf('ring.forEach'), camsAt = rjs.indexOf('for (const c of state.cameras)'), heatAt = rjs.indexOf('// Heat:');
-    check('the zone is drawn on the canvas (above the sky tint), before cameras and sightings', /<script src="js\/austin-map\.js[^"]*"><\/script>\s*<script src="js\/replay\.js/.test(html) && zoneAt > 0 && zoneAt < camsAt && camsAt < heatAt && !/addServiceZone\(state\.map/.test(rjs));
+    check('the zone is drawn on the canvas (above the sky tint), before cameras and sightings', /<script src="js\/austin-map\.js[^"]*"><\/script>\s*<script src="js\/zone-frame\.js[^"]*"><\/script>\s*<script src="js\/replay\.js/.test(html) && zoneAt > 0 && zoneAt < camsAt && camsAt < heatAt && !/addServiceZone\(state\.map/.test(rjs));
     check('the tint sits under the canvas in the stage', html.indexOf('id="replayTint"') < html.indexOf('id="replayCanvas"'));
     // Laid out like the Zones page: a full-height map with a floating sidebar on lg+, no footer.
     const panelTag = /<aside id="replayPanel" class="([^"]*)"/.exec(html), wrapTag = /<div id="replayMapWrap" class="([^"]*)"/.exec(html);

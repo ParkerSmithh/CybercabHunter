@@ -7,11 +7,11 @@ const CCC_CALC = require('../public/js/calc.js');
 // ---- Fleet ETA (simulation.html?view=eta; model: docs/fleet-eta-live-data-research.md §3) ----
 
 // ETA range, the report's worked example: 47 public Cybercabs, Typical -> about 6-16 min, most likely ~9
-// (the report used the 264 mi² zone; Austin's Nov 2026 zone, 440 mi², spreads them further: about 7-20+, most likely ~11).
+// (the report used the 264 mi² zone; Austin's Dec 2026 zone, 689 mi², spreads them further: about 9-20+, most likely ~14).
 {
   const r = CCC_CALC.etaRange({ fleetSize: 47, scenario: 'typical' });
   assert.strictEqual(r.state, 'ok');
-  assert.deepStrictEqual([r.low, r.likely, r.high], [7, 11, 20]);
+  assert.deepStrictEqual([r.low, r.likely, r.high], [9, 14, 20]);
   assert.strictEqual(r.highCapped, true);   // past the 20-minute cap: shown as "20+"
   assert.ok(r.low <= r.likely && r.likely <= r.high, 'range is ordered');
 }
