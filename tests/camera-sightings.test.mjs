@@ -271,7 +271,7 @@ async function run() {
       w.close();
       return made;
     }
-    const home = await runMap(INDEX.slice(INDEX.indexOf('  // ---- Austin Robotaxi service zone (Tesla'), INDEX.indexOf('  // ---- Home Austin/Dallas selector')));
+    const home = await runMap(INDEX.slice(INDEX.indexOf('  // ---- Austin Robotaxi service zone (estimated'), INDEX.indexOf('  // ---- Home Austin/Dallas selector')));
     const o = home.maps[0] && home.maps[0].o;
     check('the homepage map is interactive', o && o.interactive !== false);
     check('cooperative gestures: page scrolling isn\'t hijacked; no rotation', o.cooperativeGestures === true && o.dragRotate === false && home.maps[0].noTouchRotate === true);
@@ -290,7 +290,7 @@ async function run() {
     check('...the Zones map too', zones.maps[0].o.style === DARK_MATTER && Object.keys(zones.paints).length === 0);
     check('...and the Replay map', /style: window\.CCCAustinMap \? CCCAustinMap\.styleUrl\(\)/.test(fs.readFileSync(`${ROOT}public/js/replay.js`, 'utf8')) && !/openfreemap/.test(fs.readFileSync(`${ROOT}public/js/replay.js`, 'utf8') + fs.readFileSync(`${ROOT}public/js/austin-map.js`, 'utf8')));
     check('...and it still has the camera Cybercabs; facilities are js/zones-facilities.js, not hard-coded pins', !zones.markers.some(m => /Charging Location/.test(m.popup && m.popup.html || '')) && zones.markers.some(m => m.el.className === 'camera-cybercab') && !/chargingLocations/.test(SHARED + zonesScript) && /<script src="js\/zones-facilities\.js\?v=\d+"><\/script>/.test(ZONES));
-    check('both pages load the shared script (v15)', /<script src="js\/austin-map\.js\?v=15"><\/script>/.test(INDEX) && /<script src="js\/austin-map\.js\?v=15"><\/script>/.test(ZONES));
+    check('both pages load the shared script (v16)', /<script src="js\/austin-map\.js\?v=16"><\/script>/.test(INDEX) && /<script src="js\/austin-map\.js\?v=16"><\/script>/.test(ZONES));
   }
 
   t.finish();

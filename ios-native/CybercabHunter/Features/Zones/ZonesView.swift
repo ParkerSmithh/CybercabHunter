@@ -40,8 +40,8 @@ struct ZonesView: View {
             ZStack(alignment: .top) {
                 ZoneMapView(cityKey: model.city, heatMode: model.mode == .heat, liveDetections: model.source == .following ? [] : (model.live[model.city] ?? []), followingSpots: model.followingSpots,
                             heatPoints: model.heatPoints, cameraDots: model.cameraDots, facilities: facilities.visible(in: model.city), place: place, locationFix: location.location, recenterID: recenterID, locationTarget: locationTarget,
-                            bottomInset: model.mode == .heat ? (heatExpanded ? 230 : 140) : 90,
-                            topInset: geo.safeAreaInsets.top + 52, selectionActive: selection != nil) { selection = $0 }   // under the status bar, header and the Search button
+                            bottomInset: geo.safeAreaInsets.bottom + 64 + MapControl.height + (model.mode == .heat ? (heatExpanded ? 140 : 50) : 0),   // above the bottom controls
+                            topInset: geo.safeAreaInsets.top + 8 + MapControl.height, selectionActive: selection != nil) { selection = $0 }   // under the status bar, header and the Search button
                     .ignoresSafeArea()
                     .accessibilityIdentifier("zonesMap")
                 // A soft scrim so the status bar and the Account button stay readable over a bright map.
@@ -688,7 +688,7 @@ struct ZoneDetailsSheet: View {
                 }
                 if let d = facts?.description { Text(d).font(.inter(14)).foregroundStyle(Color.chMist) }
                 if let since = facts?.inServiceSince { Text("In service since \(Format.day(since))").font(.inter(13)).foregroundStyle(Color.chFog) }
-                Text("Area estimated from Tesla's map; not an official Tesla figure.").font(.inter(12)).foregroundStyle(Color.chFog).accessibilityIdentifier("zoneAreaEstimateNote")
+                Text("Boundary and area are estimates reconstructed from Tesla's map; not official Tesla coordinates or figures.").font(.inter(12)).foregroundStyle(Color.chFog).accessibilityIdentifier("zoneAreaEstimateNote")
                 Rectangle().fill(Color.chLine).frame(height: 1)
                 Text("FLEET & FARES").font(.inter(11, .semibold)).tracking(1.6).foregroundStyle(Color.chFog)
                 MetricGrid(columns: 2) {

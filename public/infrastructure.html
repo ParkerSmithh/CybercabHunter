@@ -35,7 +35,7 @@
 <link rel="stylesheet" href="css/brand-type.css?v=5">
 <link rel="stylesheet" href="css/panel-finish.css?v=1">
 <link rel="stylesheet" href="css/zones-facilities.css?v=1">
-<script src="/js/cities.js?v=3"></script>
+<script src="/js/cities.js?v=4"></script>
 <script src="/js/city-switcher.js?v=3"></script>
 </head>
 <body class="bg-void text-slate-100 font-body">
@@ -152,9 +152,9 @@
             </div>
             <p class="shrink-0 mt-0.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">Austin • Live fleet</p>
           </div>
-          <p class="text-xs text-slate-400 leading-relaxed mt-3 max-sm:mt-2 max-sm:leading-snug">First Robotaxi market. Launched as an invite pilot, now unsupervised.</p>
+          <p class="text-xs text-slate-400 leading-relaxed mt-3 max-sm:mt-2 max-sm:leading-snug">First Robotaxi market, now unsupervised. Greater Austin, from Buda's edge north through Pflugerville, Round Rock and Cedar Park to the edges of Leander, Georgetown and Hutto.</p>
           <p class="text-xs text-slate-500 mt-2"><span data-robotaxi-since="austin"></span></p>
-          <p class="text-xs text-slate-500 mt-1">Area estimated from Tesla's map; not an official Tesla figure.</p>
+          <p class="text-xs text-slate-500 mt-1">Boundary and area are estimates reconstructed from Tesla's map; not official Tesla coordinates or figures.</p>
         </div>
 
         <!-- Fleet & fares -->
@@ -218,7 +218,7 @@
           </div>
           <p class="text-xs text-slate-400 leading-relaxed mt-3 max-sm:mt-2 max-sm:leading-snug">Dallas from downtown north past I-635 to the edges of Carrollton, Farmers Branch, Addison and Richardson, including Highland Park and Love Field.</p>
           <p class="text-xs text-slate-500 mt-2"><span data-robotaxi-since="dallas"></span></p>
-          <p class="text-xs text-slate-500 mt-1">Area estimated from Tesla's map; not an official Tesla figure.</p>
+          <p class="text-xs text-slate-500 mt-1">Boundary and area are estimates reconstructed from Tesla's map; not official Tesla coordinates or figures.</p>
         </div>
 
         <!-- Fleet & fares (GET /api/fleet-stats?city=dallas) -->
@@ -417,13 +417,14 @@
 </div>
 
 <script src="/vendor/maplibre-gl-5.24.0.js"></script>
-<script src="js/calc.js?v=13"></script>
+<script src="js/calc.js?v=14"></script>
 <script src="js/main.js?v=35"></script>
-<script src="js/austin-map.js?v=15"></script>
+<script src="js/austin-map.js?v=16"></script>
 <script src="js/map-search.js?v=3"></script>
 <script src="js/zones-heatmap.js?v=4"></script>
 <script src="js/zones-following.js?v=2"></script>
 <script src="js/zone-warp.js?v=2"></script>
+<script src="js/zone-frame.js?v=1"></script>
 <script src="js/zones-facilities.js?v=1"></script>
 <script>
   CCC.init();
@@ -515,30 +516,34 @@
   // left stretched/blank after a resize until something else nudges it.
   new ResizeObserver(() => map.resize()).observe(document.getElementById('infraMap'));
 
-  // ---- Austin Robotaxi service zone (Tesla's geofence, expanded Nov 2026; traced: docs/verification/austin-zone-expansion) ----
+  // ---- Austin Robotaxi service zone (estimated, expanded Dec 2026; traced: docs/verification/austin-zone-expansion/2026-12) ----
   const serviceZoneCoords = [
-    [-97.723472, 30.452872], [-97.777366, 30.434371], [-97.757950, 30.423193], [-97.750778, 30.415516],
-    [-97.751518, 30.397358], [-97.756722, 30.394592], [-97.761346, 30.389903], [-97.783881, 30.381349],
-    [-97.798378, 30.360218], [-97.819809, 30.336435], [-97.829933, 30.325821], [-97.832132, 30.325339],
     [-97.885771, 30.338962], [-97.909771, 30.307901], [-97.897044, 30.288371], [-97.902014, 30.256838],
     [-97.935832, 30.178153], [-97.936279, 30.175427], [-97.806915, 30.105630], [-97.681138, 30.127452],
     [-97.666714, 30.107566], [-97.628565, 30.050949], [-97.562004, 30.070279], [-97.542289, 30.131728],
     [-97.541842, 30.135236], [-97.601792, 30.177340], [-97.603322, 30.178746], [-97.479603, 30.368874],
-    [-97.528728, 30.392212], [-97.654048, 30.438097], [-97.694168, 30.450539], [-97.723472, 30.452872]
+    [-97.538685, 30.432688], [-97.522993, 30.489583], [-97.531797, 30.500823], [-97.538492, 30.517535],
+    [-97.575666, 30.524939], [-97.584087, 30.570093], [-97.604384, 30.611252], [-97.687858, 30.600982],
+    [-97.870307, 30.581165], [-97.872383, 30.477247], [-97.862448, 30.441071], [-97.855754, 30.394352],
+    [-97.836399, 30.357210], [-97.885771, 30.338962]
   ];
   const zoneBounds = serviceZoneCoords.reduce(
     (b, c) => b.extend(c),
     new maplibregl.LngLatBounds(serviceZoneCoords[0], serviceZoneCoords[0])
   );
-  // Frames a city's zone centred in the visible map: on desktop the sidebar
-  // covers the map's left edge, so the padding reaches past it.
+  // Frames a city's whole zone in the visible map: on desktop the sidebar covers
+  // the map's left edge, so the padding reaches past it; and on every screen the
+  // zone stays clear of the map's controls (js/zone-frame.js).
   function zonePadding() {
     const panel = document.getElementById('zonePanel');
-    return window.innerWidth >= 1024 && panel
-      ? { top: 48, right: 48, bottom: 48, left: panel.offsetLeft + panel.offsetWidth + 48 }
-      : 24;
+    const side = window.innerWidth >= 1024 && panel ? panel.offsetLeft + panel.offsetWidth : 0;
+    const base = side ? { top: 48, right: 48, bottom: 48, left: side + 48 } : { top: 14, right: 14, bottom: 14, left: 14 };
+    const el = document.getElementById('infraMap');
+    if (!window.CCCZoneFrame || !el.clientWidth) return base;
+    const controls = [...document.querySelectorAll('#austinMapWrap > [data-map-drawer-toggle], #mapSearch, #zonesReplay, #infraMap .maplibregl-ctrl, body > header, #mobileBottomNav')];
+    return CCCZoneFrame.pick(currentCity === 'dallas' ? CCCAustinMap.DALLAS_SERVICE_ZONE : serviceZoneCoords,
+      { w: el.clientWidth, h: el.clientHeight }, base, CCCZoneFrame.rectsOver(el, controls));
   }
-  map.fitBounds(zoneBounds, { padding: zonePadding(), animate: false });
 
   // The dark basemap and the gold service zone — the same as the homepage
   // minimap (js/austin-map.js).
@@ -563,6 +568,11 @@
   const following = window.CCCZonesFollowing ? CCCZonesFollowing.attach(map, { city: () => currentCity, features }) : null;
   // City switches travel there (js/zone-warp.js); without it the map jumps, as before.
   const warp = window.CCCZoneWarp ? CCCZoneWarp.attach(map, { padding: zonePadding }) : null;
+  let framed = null;   // the camera the last framing left
+  const frameNow = () => {
+    map.fitBounds(currentCity === 'dallas' ? dallasZoneBounds : zoneBounds, { padding: zonePadding(), animate: false });
+    framed = map.getCenter && map.getZoom ? { center: map.getCenter(), zoom: map.getZoom() } : null;
+  };
   const frameZone = (city, bounds) => warp ? warp.go(city, bounds) : map.fitBounds(bounds, { padding: zonePadding(), animate: false });
 
   // ---- The selected city: map view, camera markers, search, replay link, title ----
@@ -572,6 +582,16 @@
     (b, c) => b.extend(c),
     new maplibregl.LngLatBounds(CCCAustinMap.DALLAS_SERVICE_ZONE[0], CCCAustinMap.DALLAS_SERVICE_ZONE[0])
   );
+  frameNow();
+  // Frame it again when the map's size or its controls settle (load, resize,
+  // rotation), unless the view has been moved since.
+  const reframe = () => {
+    if (!framed) return;
+    const c = map.getCenter();
+    if ( Math.abs(c.lng - framed.center.lng) < 1e-6 && Math.abs(c.lat - framed.center.lat) < 1e-6 && Math.abs(map.getZoom() - framed.zoom) < 1e-4) frameNow();
+  };
+  if (map.once) map.once('idle', reframe);
+  map.on('resize', reframe);
   const CITY_META = {
     austin: { title: document.title, description: document.querySelector('meta[name="description"]').getAttribute('content'), replay: '/replay?range=month' },
     dallas: { title: 'CybercabHunter', description: 'The Dallas Cybercab service zone on a live map, with traffic-camera spots and fleet and fare stats.', replay: '/replay?range=month&city=dallas' }

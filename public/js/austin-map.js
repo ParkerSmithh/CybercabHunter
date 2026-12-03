@@ -30,17 +30,20 @@ window.CCCAustinMap = (function () {
   function styleBasemap() {}
 
   // The Austin service zone (lng, lat), the same boundary as the Zones page.
-  // Expanded Nov 2026: measured from three of Tesla's maps, about 440 mi²
-  // (docs/verification/austin-zone-expansion).
+  // Expanded Dec 2026, north to the edges of Leander, Georgetown and Hutto:
+  // reconstructed from a map image (no official coordinates), calibrated on the
+  // previous boundary and on OpenStreetMap highways. The southern part is the
+  // previous boundary, unchanged. 687.9 mi² as traced; the reported area, 689,
+  // is what the site shows (docs/verification/austin-zone-expansion/2026-12).
   const SERVICE_ZONE = [
-    [-97.723472, 30.452872], [-97.777366, 30.434371], [-97.757950, 30.423193], [-97.750778, 30.415516],
-    [-97.751518, 30.397358], [-97.756722, 30.394592], [-97.761346, 30.389903], [-97.783881, 30.381349],
-    [-97.798378, 30.360218], [-97.819809, 30.336435], [-97.829933, 30.325821], [-97.832132, 30.325339],
     [-97.885771, 30.338962], [-97.909771, 30.307901], [-97.897044, 30.288371], [-97.902014, 30.256838],
     [-97.935832, 30.178153], [-97.936279, 30.175427], [-97.806915, 30.105630], [-97.681138, 30.127452],
     [-97.666714, 30.107566], [-97.628565, 30.050949], [-97.562004, 30.070279], [-97.542289, 30.131728],
     [-97.541842, 30.135236], [-97.601792, 30.177340], [-97.603322, 30.178746], [-97.479603, 30.368874],
-    [-97.528728, 30.392212], [-97.654048, 30.438097], [-97.694168, 30.450539], [-97.723472, 30.452872]
+    [-97.538685, 30.432688], [-97.522993, 30.489583], [-97.531797, 30.500823], [-97.538492, 30.517535],
+    [-97.575666, 30.524939], [-97.584087, 30.570093], [-97.604384, 30.611252], [-97.687858, 30.600982],
+    [-97.870307, 30.581165], [-97.872383, 30.477247], [-97.862448, 30.441071], [-97.855754, 30.394352],
+    [-97.836399, 30.357210], [-97.885771, 30.338962]
   ];
 
   // The Dallas service zone (lng, lat). Expanded Nov 2026, north past I-635 to

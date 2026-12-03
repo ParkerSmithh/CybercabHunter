@@ -25,9 +25,9 @@ struct ServiceZonesSection: View {
                     tile("Service hours", a.hours?.label ?? "—", note: hoursNote(a.hours))
                 }
                 if let text = a.description { Text(text).font(.inter(14)).foregroundStyle(Color.chFog) }
-                Footnote(text: "Zone facts as published for the service area; vehicles from the public registry.")
+                Footnote(text: "Coverage and zone are estimates reconstructed from Tesla's map, not official coordinates; vehicles from the public registry.")
                 ZoneMiniMap(cityKey: model.city) { router.openZones(model.city) }
-                AboutNumbers(text: "Coverage, launch date and hours are the published figures for the zone (the Zones page shows the same). Vehicles documented counts the public registry's Cybercabs in this city: its own city, or, with none set, where its counted rides were.")
+                AboutNumbers(text: "Coverage is an estimate: the zone is reconstructed from Tesla's map, not from official published coordinates. Launch date and hours match the Zones page. Vehicles documented counts the public registry's Cybercabs in this city: its own city, or, with none set, where its counted rides were.")
             } else if let error = model.cityErrors[model.city] {
                 InlineMessage(text: error, systemImage: "wifi.exclamationmark")
             } else {
@@ -752,7 +752,7 @@ struct PillButtonStyle: ButtonStyle {
 }
 
 
-/// The homepage minimap: the city's published zone on a small MapKit map;
+/// The homepage minimap: the city's estimated zone on a small MapKit map;
 /// tapping it (or "Explore map") opens Zones on that city, natively.
 struct ZoneMiniMap: View {
     let cityKey: String
@@ -765,7 +765,7 @@ struct ZoneMiniMap: View {
                     .allowsHitTesting(false)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(city.name.uppercased()) MINIMAP").font(.inter(12, .bold)).tracking(0.8).foregroundStyle(Color.chInk)
-                    Text("Published service zone").font(.inter(10)).foregroundStyle(Color.chFog)
+                    Text("Estimated service zone").font(.inter(10)).foregroundStyle(Color.chFog)
                 }
                 .padding(12).padding(.bottom, 14)
                 // A scrim so the heading never sits on top of the map's own labels.

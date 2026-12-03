@@ -160,11 +160,18 @@ window.CCCReplay = (function () {
     const zoneBounds = () => {
       const z = window.CCCAustinMap
         ? (CITY === 'dallas' ? CCCAustinMap.DALLAS_SERVICE_ZONE : CCCAustinMap.SERVICE_ZONE)
-        : (CITY === 'dallas' ? [[-96.93, 32.73], [-96.70, 32.96]] : [[-97.87, 30.14], [-97.55, 30.46]]);
+        : (CITY === 'dallas' ? [[-96.93, 32.73], [-96.70, 32.96]] : [[-97.95, 30.04], [-97.47, 30.62]]);
       const lng = z.map(c => c[0]), lat = z.map(c => c[1]);
       return [[Math.min(...lng), Math.min(...lat)], [Math.max(...lng), Math.max(...lat)]];
     };
-    const fitPadding = () => { const l = sideInset(); return l ? { top: 40, bottom: 40, left: l + 16, right: 40 } : 16; };
+    // The whole zone, clear of the map's own controls (js/zone-frame.js).
+    const fitPadding = () => {
+      const l = sideInset(), el = $('replayMap');
+      const base = l ? { top: 40, bottom: 40, left: l + 16, right: 40 } : { top: 16, bottom: 16, left: 16, right: 16 };
+      if (!window.CCCZoneFrame || !window.CCCAustinMap || !el || !el.clientWidth) return base;
+      return CCCZoneFrame.pick(CITY === 'dallas' ? CCCAustinMap.DALLAS_SERVICE_ZONE : CCCAustinMap.SERVICE_ZONE,
+        { w: el.clientWidth, h: el.clientHeight }, base, CCCZoneFrame.rectsOver(el, [...el.querySelectorAll('.maplibregl-ctrl'), ...document.querySelectorAll('#replayMapWrap > button, #replayCityNavMap, body > header, #mobileBottomNav')]));
+    };
 
     // Map: the site's Dark Matter basemap; pannable and zoomable (cooperative gestures on a page that scrolls).
     if (window.maplibregl) {
@@ -176,6 +183,13 @@ window.CCCReplay = (function () {
         });
         if (state.map.touchZoomRotate) state.map.touchZoomRotate.disableRotation();
         state.map.on('move', () => draw());
+        // Once its controls are in place, and after a rotation or resize, unless
+        // the view has been moved or the page scrolled by then.
+        let moved = false;
+        const reframe = () => { if (!moved && !window.scrollY) state.map.fitBounds(zoneBounds(), { padding: fitPadding(), animate: false }); };
+        state.map.on('movestart', e => { if (e && e.originalEvent) moved = true; });
+        state.map.on('resize', reframe);
+        if (state.map.once) state.map.once('idle', reframe);
       } catch (e) { state.map = null; }
     }
     const project = (lng, lat) => {

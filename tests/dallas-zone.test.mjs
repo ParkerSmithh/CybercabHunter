@@ -51,6 +51,7 @@ console.log('1. One boundary on both platforms');
   for (let i = 0; i + 1 < dallas.length; i++) for (let j = i + 2; j + 1 < dallas.length; j++) if (!(i === 0 && j + 2 === dallas.length) && segmentsCross(dallas[i], dallas[i + 1], dallas[j], dallas[j + 1])) crossing++;
   check('a simple polygon: no edge crosses another', crossing === 0);
   check('15 vertices', dallas.length === 16);
+  check('the Nov 2026 Dallas ring, unchanged', key(dallas) === '[[-96.92316,32.81619],[-96.89899,32.82199],[-96.8755,32.84569],[-96.87175,32.85335],[-96.90215,32.95459],[-96.85089,32.95377],[-96.84441,32.9551],[-96.71917,32.95555],[-96.70955,32.88203],[-96.72921,32.81363],[-96.73726,32.77976],[-96.75284,32.76381],[-96.78562,32.74318],[-96.81481,32.73566],[-96.92172,32.74695],[-96.92316,32.81619]]');
 }
 
 console.log('2. Coverage is measured from the polygon');
@@ -64,9 +65,9 @@ console.log('2. Coverage is measured from the polygon');
   check('the Zones page counts it up from the shared config', /countUp\(document\.getElementById\('dalCoverageOut'\), [^\n]+key === 'dallas'\)\.zone\.square_miles\)/.test(read('public/infrastructure.html')));
   // Both cities' areas are reconstructions, so every display says "est." and the Zones panels say why.
   const zonesPage = read('public/infrastructure.html');
-  check('the Zones panels label both areas as estimates', (zonesPage.match(/>Coverage \(est\.\)</g) || []).length === 2 && (zonesPage.match(/Area estimated from Tesla's map; not an official Tesla figure\./g) || []).length === 2);
-  check('the homepage tile labels the area as an estimate', /tile\('Coverage \(est\.\)'/.test(read('public/js/home-rows.js')) && /home-rows\.js\?v=19/.test(read('public/index.html')));
-  check('the app labels the area as an estimate (Home, Zones, Tracker)', /tile\("Coverage \(est\.\)"/.test(read('ios-native/CybercabHunter/Features/Home/HomeSections.swift')) && /COVERAGE \(EST\.\)/.test(read('ios-native/CybercabHunter/Features/Zones/ZonesView.swift')) && /not an official Tesla figure/.test(read('ios-native/CybercabHunter/Features/Zones/ZonesView.swift')) && /mi² \(est\.\)/.test(read('ios-native/CybercabHunter/Features/History/TrackerExplorePanel.swift')));
+  check('the Zones panels label both areas as estimates', (zonesPage.match(/>Coverage \(est\.\)</g) || []).length === 2 && (zonesPage.match(/Boundary and area are estimates reconstructed from Tesla's map; not official Tesla coordinates or figures\./g) || []).length === 2);
+  check('the homepage tile labels the area as an estimate', /tile\('Coverage \(est\.\)'/.test(read('public/js/home-rows.js')) && /home-rows\.js\?v=20/.test(read('public/index.html')));
+  check('the app labels the area as an estimate (Home, Zones, Tracker)', /tile\("Coverage \(est\.\)"/.test(read('ios-native/CybercabHunter/Features/Home/HomeSections.swift')) && /COVERAGE \(EST\.\)/.test(read('ios-native/CybercabHunter/Features/Zones/ZonesView.swift')) && /reconstructed from Tesla's map; not official Tesla coordinates or figures/.test(read('ios-native/CybercabHunter/Features/Zones/ZonesView.swift')) && /mi² \(est\.\)/.test(read('ios-native/CybercabHunter/Features/History/TrackerExplorePanel.swift')));
   check('no "81 mi²" left', !/\b81 ?mi²/.test(read('public/js/calc.js') + read('public/infrastructure.html') + read('public/simulation.html') + read('public/js/austin-map.js')));
 }
 
@@ -84,16 +85,15 @@ console.log('3. The expansion, as the reference images show it');
   for (const [name, p] of Object.entries({ 'Plano': [-96.6989, 33.0198], 'Irving': [-96.9489, 32.814], 'Garland': [-96.6389, 32.9126], 'DFW Airport': [-97.0403, 32.8998], 'Addison Airport': [-96.8364, 32.9686], 'Mesquite': [-96.5992, 32.7668], 'Oak Cliff south of the zone': [-96.83, 32.70] })) check(`${name}: outside`, !inside(p, dallas));
 }
 
-console.log('4. Austin is unchanged; the boxes reach the new zone');
+console.log('4. The boxes reach the new zone');
 {
-  check('Austin unchanged on both platforms', key(austin) === key(iosAustin) && austin.length === 32 && key(austin[0]) === '[-97.723472,30.452872]' && Math.abs(sqMi(austin) - 440.1) < 1);
-  check('Austin still 440 mi²', serviceAreaFor('austin').zone.square_miles === 440);
+  check('Austin is shared by both platforms (its own checks: tests/austin-zone.test.mjs)', key(austin) === key(iosAustin));
   const area = serviceAreaFor('dallas');
   check('every vertex is inside the Dallas box (locations in the new areas can be picked)', dallas.every(([lon, lat]) => isInServiceArea(area, lon, lat)));
   const m = area.mapBounds, lons = dallas.map(p => p[0]), lats = dallas.map(p => p[1]);
   check('the Zones map search box covers the whole zone', lons.every(l => l >= m.minLon && l <= m.maxLon) && lats.every(l => l >= m.minLat && l <= m.maxLat));
   check('Replay\'s fallback box covers the whole zone', /\[\[-96\.93, 32\.73\], \[-96\.70, 32\.96\]\]/.test(read('public/js/replay.js')));
-  check('map-search cache entries from the old box are skipped (v3)', /\/api\/places\/map\?v=3&area=/.test(read('worker/places.js')));
+  check('map-search cache entries from the old boxes are skipped (v4)', /\/api\/places\/map\?v=4&area=/.test(read('worker/places.js')));
 }
 
 t.finish();

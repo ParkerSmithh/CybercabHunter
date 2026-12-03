@@ -38,7 +38,7 @@
 <link rel="stylesheet" href="css/hero-typewriter.css?v=2">
 <link rel="stylesheet" href="css/home-data.css?v=8">
 <link rel="stylesheet" href="css/daily.css?v=5">
-<script src="/js/cities.js?v=3"></script>
+<script src="/js/cities.js?v=4"></script>
 <script src="/js/city-switcher.js?v=3"></script>
 </head>
 <body class="bg-void text-slate-100 font-body">
@@ -227,11 +227,11 @@
 
       <!-- Austin mini map -->
       <div id="homeZoneAustin" class="service-zone-card home-zone-panel" data-animate="fade-up">
-        <div class="home-zone-heading"><h3>AUSTIN MINIMAP</h3><p>Published service zone</p></div>
+        <div class="home-zone-heading"><h3>AUSTIN MINIMAP</h3><p>Estimated service zone</p></div>
         <div class="home-zone-viewport">
         <div id="zoneMap-austin" class="service-zone-map"></div>
         </div>
-        <div class="home-zone-footer"><p>Tesla’s published Austin geofence</p>
+        <div class="home-zone-footer"><p>Reconstructed from Tesla’s map</p>
         <a href="infrastructure.html" aria-label="See the full Austin map on the Zones page" class="home-zone-link">
           Explore map
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0"/> <path d="M13 18l6 -6"/> <path d="M13 6l6 6"/></svg>
@@ -239,15 +239,14 @@
         </div>
       </div>
 
-      <!-- Dallas mini map: the same interactive minimap, centered on central
-           Dallas. No zone outline: Tesla has published no Dallas geofence. Its
-           map is created the first time Dallas is selected (a hidden box has no size). -->
+      <!-- Dallas mini map: the same interactive minimap, centered on its
+           estimated zone (reconstructed from Tesla's map). Its map is created the first time Dallas is selected (a hidden box has no size). -->
       <div id="homeZoneDallas" class="service-zone-card home-zone-panel hidden">
-        <div class="home-zone-heading"><h3>DALLAS MINIMAP</h3><p>Service area</p></div>
+        <div class="home-zone-heading"><h3>DALLAS MINIMAP</h3><p>Estimated service zone</p></div>
         <div class="home-zone-viewport">
         <div id="zoneMap-dallas" class="service-zone-map"></div>
         </div>
-        <div class="home-zone-footer"><p>Dallas · no published geofence</p>
+        <div class="home-zone-footer"><p>Reconstructed from Tesla’s map</p>
         <a href="infrastructure.html?city=dallas" aria-label="See the full Dallas map on the Zones page" class="home-zone-link">
           Explore map
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0"/> <path d="M13 18l6 -6"/> <path d="M13 6l6 6"/></svg>
@@ -488,32 +487,32 @@
 </footer>
 
 <script src="/vendor/maplibre-gl-5.24.0.js"></script>
-<script src="js/calc.js?v=14"></script>
+<script src="js/calc.js?v=15"></script>
 <script src="js/daily.js?v=8" defer></script>
 <script src="js/main.js?v=35"></script>
 <script src="js/home-stats.js?v=9"></script>
-<script src="js/home-rows.js?v=19"></script>
+<script src="js/home-rows.js?v=20"></script>
 <script src="js/forecast.js?v=1"></script>
 <script src="js/dmv-panel.js?v=17"></script>
 <script src="js/us-sightings-data.js?v=2"></script>
 <script src="js/us-sightings-map.js?v=16"></script>
-<script src="js/austin-map.js?v=15"></script>
+<script src="js/austin-map.js?v=16"></script>
 <script src="js/hero-typewriter.js?v=1" defer></script>
 <script src="js/hero-video.js?v=6" defer></script>
 <script>
   CCC.init();
 
 
-  // ---- Austin Robotaxi service zone (Tesla's geofence, expanded Nov 2026; traced: docs/verification/austin-zone-expansion) ----
+  // ---- Austin Robotaxi service zone (estimated, expanded Dec 2026; traced: docs/verification/austin-zone-expansion/2026-12) ----
   const serviceZoneCoords = [
-    [-97.723472, 30.452872], [-97.777366, 30.434371], [-97.757950, 30.423193], [-97.750778, 30.415516],
-    [-97.751518, 30.397358], [-97.756722, 30.394592], [-97.761346, 30.389903], [-97.783881, 30.381349],
-    [-97.798378, 30.360218], [-97.819809, 30.336435], [-97.829933, 30.325821], [-97.832132, 30.325339],
     [-97.885771, 30.338962], [-97.909771, 30.307901], [-97.897044, 30.288371], [-97.902014, 30.256838],
     [-97.935832, 30.178153], [-97.936279, 30.175427], [-97.806915, 30.105630], [-97.681138, 30.127452],
     [-97.666714, 30.107566], [-97.628565, 30.050949], [-97.562004, 30.070279], [-97.542289, 30.131728],
     [-97.541842, 30.135236], [-97.601792, 30.177340], [-97.603322, 30.178746], [-97.479603, 30.368874],
-    [-97.528728, 30.392212], [-97.654048, 30.438097], [-97.694168, 30.450539], [-97.723472, 30.452872]
+    [-97.538685, 30.432688], [-97.522993, 30.489583], [-97.531797, 30.500823], [-97.538492, 30.517535],
+    [-97.575666, 30.524939], [-97.584087, 30.570093], [-97.604384, 30.611252], [-97.687858, 30.600982],
+    [-97.870307, 30.581165], [-97.872383, 30.477247], [-97.862448, 30.441071], [-97.855754, 30.394352],
+    [-97.836399, 30.357210], [-97.885771, 30.338962]
   ];
 
   // ---- Service zone maps (app-style yellow zone display) ----

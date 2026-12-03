@@ -50,7 +50,7 @@ struct ZoneMapView: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeUIView(context: Context) -> MKMapView {
-        let map = MKMapView()
+        let map = SizedMapView()
         map.delegate = context.coordinator
         map.overrideUserInterfaceStyle = .dark
         let config = MKStandardMapConfiguration(elevationStyle: .flat, emphasisStyle: .muted)
@@ -61,7 +61,7 @@ struct ZoneMapView: UIViewRepresentable {
         map.isPitchEnabled = false
         map.isScrollEnabled = interactive
         map.isZoomEnabled = interactive
-        map.cameraZoomRange = MKMapView.CameraZoomRange(minCenterCoordinateDistance: 400, maxCenterCoordinateDistance: 250_000)
+        map.cameraZoomRange = MKMapView.CameraZoomRange(minCenterCoordinateDistance: 400, maxCenterCoordinateDistance: 400_000)
         map.backgroundColor = UIColor(Color.chSurface)
         map.register(MKAnnotationView.self, forAnnotationViewWithReuseIdentifier: "facility")
         map.register(CybercabMarkerView.self, forAnnotationViewWithReuseIdentifier: "live")
@@ -72,7 +72,9 @@ struct ZoneMapView: UIViewRepresentable {
         map.addOverlay(DarkMatterOverlay(), level: .aboveRoads)
         // Both zones are always drawn, as on the website.
         for city in WebData.zones.cities { context.coordinator.addZone(city, to: map, dimmed: heatMode) }
-        context.coordinator.frame(cityKey, on: map, animated: false)
+        // Framed once the map has a size (and again if the size or its insets change).
+        let coordinator = context.coordinator
+        map.onSize = { [weak coordinator] in coordinator?.frameIfResized($0) }
         return map
     }
 
@@ -93,11 +95,12 @@ struct ZoneMapView: UIViewRepresentable {
         if c.lastRecenter != recenterID {
             c.lastRecenter = recenterID
             if let target = locationTarget {
+                c.moved = true
                 map.setCamera(MKMapCamera(lookingAtCenter: target, fromDistance: max(2500, (locationFix?.horizontalAccuracy ?? 0)*4), pitch: 0, heading: 0), animated: true)
             }
         }
         if !selectionActive { for a in map.selectedAnnotations { map.deselectAnnotation(a, animated: true) } }
-        if c.lastCity != cityKey { c.frame(cityKey, on: map, animated: true) }
+        if let framed = c.lastCity, framed != cityKey { c.frame(cityKey, on: map, animated: true) } else { c.frameIfResized(map) }
         if c.lastHeatMode != heatMode {
             c.lastHeatMode = heatMode
             for overlay in map.overlays.compactMap({ $0 as? ZonePolygon }) {
@@ -113,6 +116,7 @@ struct ZoneMapView: UIViewRepresentable {
             if let place {
                 // A known spot (a charging location) already has its marker: just fly there.
                 if !place.id.hasPrefix("spot:") { map.addAnnotation(PlaceAnnotation(place)) }
+                c.moved = true
                 map.setCamera(MKMapCamera(lookingAtCenter: .init(latitude: place.lat, longitude: place.lng), fromDistance: 2_500, pitch: 0, heading: 0), animated: true)
             }
         }
@@ -143,9 +147,28 @@ struct ZoneMapView: UIViewRepresentable {
         /// Frames the city's zone (the website's fitBounds, 24pt padding on phones).
         func frame(_ key: String, on map: MKMapView, animated: Bool) {
             lastCity = key
-            let pad: CGFloat = 24
-            let insets = parent.framePadding ?? UIEdgeInsets(top: pad + 56 + parent.topInset, left: pad, bottom: pad + parent.bottomInset, right: pad)
-            map.setVisibleMapRect(WebData.city(key).zoneRect, edgePadding: insets, animated: animated)
+            framedSize = map.bounds.size; framedTop = parent.topInset; framedSafe = map.safeAreaInsets
+            // MapKit fits inside the map's safe area and adds the padding to it: the top and
+            // bottom insets already include it, so it comes off there (the sides keep theirs).
+            var pad = ZoneFraming.insets(parent)
+            pad.top = max(0, pad.top - framedSafe.top); pad.bottom = max(0, pad.bottom - framedSafe.bottom)
+            map.setVisibleMapRect(WebData.city(key).zoneRect, edgePadding: pad, animated: animated)
+            moved = false
+        }
+
+        private var framedSize = CGSize.zero
+        private var framedTop: CGFloat = 0
+        private var framedSafe = UIEdgeInsets.zero
+        /// The view was moved since the last framing: a gesture, a search or a location.
+        var moved = false
+
+        /// The first framing, and again when the map's size or its top inset changes,
+        /// unless the rider (or a search or location) has moved the map since.
+        func frameIfResized(_ map: MKMapView) {
+            let size = map.bounds.size
+            guard size.width > 40, size.height > 40, size != framedSize || parent.topInset != framedTop || map.safeAreaInsets != framedSafe else { return }
+            if moved { framedSize = size; framedTop = parent.topInset; framedSafe = map.safeAreaInsets; return }
+            frame(parent.cityKey, on: map, animated: false)
         }
 
         func syncAnnotations(on map: MKMapView) {
@@ -203,6 +226,11 @@ struct ZoneMapView: UIViewRepresentable {
             let overlay = HeatmapOverlay(points: want.map { .init(mapPoint: MKMapPoint($0.coordinate), weight: $0.weight) })
             heatOverlay = overlay
             map.addOverlay(overlay, level: .aboveLabels)
+        }
+
+        func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) {
+            let gestures = mapView.subviews.first?.gestureRecognizers ?? []
+            if gestures.contains(where: { $0.state == .began || $0.state == .changed || $0.state == .ended }) { moved = true }
         }
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
@@ -289,4 +317,22 @@ struct ZoneMapView: UIViewRepresentable {
 final class LocationFixAnnotation: NSObject, MKAnnotation {
     let coordinate: CLLocationCoordinate2D
     init(_ coordinate: CLLocationCoordinate2D) { self.coordinate = coordinate }
+}
+
+/// An MKMapView that reports when it is laid out (before that it has no size to frame in).
+final class SizedMapView: MKMapView {
+    var onSize: ((MKMapView) -> Void)?
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        onSize?(self)
+    }
+}
+
+/// The padding that shows a whole zone clear of the controls over the map.
+enum ZoneFraming {
+    static func insets(_ view: ZoneMapView) -> UIEdgeInsets { view.framePadding ?? zones(top: view.topInset, bottom: view.bottomInset) }
+
+    /// The Zones page: below the city picker, above the bottom controls, and a
+    /// little to the left of centre, beside the round buttons on the right.
+    static func zones(top: CGFloat, bottom: CGFloat) -> UIEdgeInsets { UIEdgeInsets(top: top + 16, left: 16, bottom: bottom + 16, right: 68) }
 }

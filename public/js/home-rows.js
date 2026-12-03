@@ -200,8 +200,8 @@
         tile('Vehicles documented', int(a.vehicles), esc(added)) +
         tile('Service hours', esc(hours), allDay ? 'Around the clock, every day' : span ? `${span} hours a day · Central` : '')) +
       (a.description ? `<p class="mt-3 text-sm text-slate-400 leading-relaxed max-sm:mt-2 max-sm:text-xs max-sm:leading-snug">${esc(a.description)}</p>` : '') +
-      footnote('Zone facts as published for the service area; vehicles from the public registry.') +
-      about('Coverage, launch date and hours are the published figures for the zone (the Zones page shows the same). Vehicles documented counts the public registry\'s Cybercabs in this city: its assigned service city.');
+      footnote('Coverage and zone are estimates reconstructed from Tesla\'s map, not official coordinates; vehicles from the public registry.') +
+      about('Coverage is an estimate: the zone is reconstructed from Tesla\'s map, not from official published coordinates. Launch date and hours match the Zones page. Vehicles documented counts the public registry\'s Cybercabs in this city: its assigned service city.');
   }
 
   function rowRides(d) {

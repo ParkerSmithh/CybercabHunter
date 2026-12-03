@@ -325,7 +325,7 @@ enum CityActivitySpeech {
         case .cameras: note = "Camera detections are observations, not unique vehicles or their current locations. The 24-hour figure uses the endpoint's latest 24 UTC hourly buckets."
         case .registry: note = "Public registry vehicles documented by riders and spotters, not a live count of cars in service."
         case .rides: note = "Recorded rides in each city's public ride sample, not all rides operated by Tesla."
-        case .zone: note = "Published service-zone figures."
+        case .zone: note = "Estimated service-zone figures, reconstructed from Tesla's map; not official Tesla figures."
         }
         if let generated = s.generatedAt { note += " Data as of \(generated)." }
         return note
