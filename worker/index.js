@@ -42,6 +42,7 @@ import { apiUpdateTeslaSyncOnboarding } from './onboarding.js';
 import { gmail } from './gmail.js';
 import { serveVideo } from './videos.js';
 import { sitemap } from './sitemap.js';
+import { apiReferralProgram, apiListReferrals, apiGetReferral, apiMyReferral, apiCreateReferral, apiUpdateReferral, apiDeleteReferral, apiReportReferral, apiModerationReferrals, apiModerateReferral, apiBlockReferralPoster, apiReferralSettings } from './referrals.js';
 import { apiVehicleTimeline, rebuildVehicleTimelines, serveVehiclePage } from './vehicle-timeline.js';
 
 const ALLOWED_ORIGIN = 'https://cybercabhunter.com';
@@ -581,6 +582,25 @@ const worker = {
     if (followOne && request.method === 'GET') return withCors(await apiFollowStatus(request, env, followOne[1]), request);
     if (followOne && request.method === 'PUT') return withCors(await apiFollow(request, env, followOne[1]), request);
     if (followOne && request.method === 'DELETE') return withCors(await apiUnfollow(request, env, followOne[1]), request);
+
+    // Robotaxi referral directory (worker/referrals.js).
+    if (url.pathname.startsWith('/api/referrals') || url.pathname.startsWith('/api/moderation/referrals')) {
+      const m = request.method, path = url.pathname;
+      if (path === '/api/referrals/program' && m === 'GET') return withCors(await apiReferralProgram(request, env, ctx), request);
+      if (path === '/api/referrals' && m === 'GET') return withCors(await apiListReferrals(request, env, ctx), request);
+      if (path === '/api/referrals' && m === 'POST') return withCors(await apiCreateReferral(request, env), request);
+      if (path === '/api/referrals/mine' && m === 'GET') return withCors(await apiMyReferral(request, env), request);
+      if (path === '/api/referrals/mine' && m === 'PATCH') return withCors(await apiUpdateReferral(request, env), request);
+      if (path === '/api/referrals/mine' && m === 'DELETE') return withCors(await apiDeleteReferral(request, env), request);
+      const report = path.match(/^\/api\/referrals\/([^/]+)\/report$/);
+      if (report && m === 'POST') return withCors(await apiReportReferral(request, env, report[1]), request);
+      const one = path.match(/^\/api\/referrals\/([^/]+)$/);
+      if (one && m === 'GET') return withCors(await apiGetReferral(request, env, ctx, one[1]), request);
+      if (path === '/api/moderation/referrals' && m === 'GET') return withCors(await apiModerationReferrals(request, env), request);
+      if (path === '/api/moderation/referrals/action' && m === 'POST') return withCors(await apiModerateReferral(request, env), request);
+      if (path === '/api/moderation/referrals/block' && m === 'POST') return withCors(await apiBlockReferralPoster(request, env), request);
+      if (path === '/api/moderation/referrals/settings' && (m === 'GET' || m === 'PUT')) return withCors(await apiReferralSettings(request, env), request);
+    }
 
     // Community Social (worker/social.js).
     if (url.pathname === '/api/social/feed' && request.method === 'GET') {

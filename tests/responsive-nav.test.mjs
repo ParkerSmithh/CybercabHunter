@@ -1,5 +1,5 @@
 // Primary navigation at every window size (css/site-nav.css, js/main.js initSiteMenu):
-// exactly one of the header tabs, the header menu and the phone bottom bar, always six pages.
+// exactly one of the header tabs, the header menu and the phone bottom bar, always seven pages.
 import fs from 'node:fs';
 import { makeCheck } from './helpers/env.mjs';
 import { createRequire } from 'node:module';
@@ -38,23 +38,23 @@ for (const touch of [false, true]) for (const h of [360, 499, 500, 844, 1200]) f
 }
 check(`exactly one control at every width from 240 to 2600 (mouse and touch, short and tall) ${gaps.slice(0, 3)}`, gaps.length === 0);
 const is = (w, kind, o = {}) => shown({ w, h: 900, touch: false, ...o }).join() === kind;
-check('the range where a desktop window lost its tabs (744-1023) shows tabs', [744, 768, 800, 900, 960, 1000, 1022, 1023].every(w => is(w, 'tabs')));
-check('a desktop window never depends on the bottom edge from 400px up', Array.from({ length: 344 }, (_, i) => 400 + i).every(w => is(w, 'menu')));
+check('the range where a desktop window lost its tabs (768-1023) shows tabs', [768, 800, 900, 960, 1000, 1022, 1023, 1100, 1279].every(w => is(w, 'tabs')));
+check('a desktop window never depends on the bottom edge from 400px up', Array.from({ length: 368 }, (_, i) => 400 + i).every(w => is(w, 'menu')));
 check('full width is the tabs', [1024, 1280, 1440, 1920, 2560].every(w => is(w, 'tabs')));
 check('phones keep the bottom bar', [320, 375, 390, 430, 639].every(w => is(w, 'bar', { touch: true })) && [667, 844, 932].every(w => is(w, 'bar', { touch: true, h: 390 })));
-check('tablets: tabs from 744, the menu below', [744, 768, 820, 834, 1023].every(w => is(w, 'tabs', { touch: true, h: 1100 })) && [640, 700, 743].every(w => is(w, 'menu', { touch: true, h: 1000 })));
+check('tablets: tabs from 768, the menu below', [768, 820, 834, 1023].every(w => is(w, 'tabs', { touch: true, h: 1100 })) && [640, 700, 744, 767].every(w => is(w, 'menu', { touch: true, h: 1000 })));
 
 console.log('2. Every page with the navigation');
 const pages = fs.readdirSync(ROOT + 'public').filter(f => f.endsWith('.html') && read('public/' + f).includes('id="mobileBottomNav"'));
-const NAV = ['vehicles', 'infrastructure', 'sightings', 'simulation', 'news', 'community'];
-check('16 pages', pages.length === 16);
+const NAV = ['vehicles', 'infrastructure', 'sightings', 'simulation', 'news', 'community', 'referrals'];
+check('17 pages', pages.length === 17);
 const order = html => [...html.matchAll(/data-nav="(\w+)"/g)].map(m => m[1]).join();
 for (const f of pages) {
   const s = read('public/' + f), head = s.slice(s.indexOf('<header class="sticky'), s.indexOf('</header>'));
   const tabs = head.split('class="site-nav')[1].split('</nav>')[0], bar = s.split('id="mobileBottomNav"')[1].split('</nav>')[0];
-  check(`${f}: tabs and bottom bar link the six pages, one menu button, the stylesheet and script`,
+  check(`${f}: tabs and bottom bar link the seven pages, one menu button, the stylesheet and script`,
     order(tabs) === NAV.join() && order(bar) === NAV.join() && (head.match(/id="siteMenuButton"/g) || []).length === 1 && /aria-controls="siteMenu"/.test(head)
-    && /css\/site-nav\.css\?v=1/.test(s) && s.indexOf('css/site-nav.css') > s.indexOf('css/brand-type.css') && /js\/main\.js\?v=36/.test(s)
+    && /css\/site-nav\.css\?v=3/.test(s) && s.indexOf('css/site-nav.css') > s.indexOf('css/brand-type.css') && /js\/main\.js\?v=36/.test(s)
     && !/id="mobileBottomNav"[^>]*class="[^"]*(lg:hidden|\bflex\b)/.test(s) && !/hidden lg:flex items-center gap-8/.test(s));
 }
 
@@ -71,17 +71,24 @@ console.log('3. The menu (jsdom)');
   const btn = d.getElementById('siteMenuButton'), menu = d.getElementById('siteMenu');
   const open = () => menu.classList.contains('is-open') && btn.getAttribute('aria-expanded') === 'true';
   const key = k => d.activeElement.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
-  check('six links, the same as the tabs', [...menu.querySelectorAll('a')].map(a => a.getAttribute('href')).join() === [...d.querySelectorAll('.site-nav a[data-nav]')].map(a => a.getAttribute('href')).join() && menu.querySelectorAll('a').length === 6);
+  check('seven links, the same as the tabs', [...menu.querySelectorAll('a')].map(a => a.getAttribute('href')).join() === [...d.querySelectorAll('.site-nav a[data-nav]')].map(a => a.getAttribute('href')).join() && menu.querySelectorAll('a').length === 7);
   check('a labeled landmark, closed at first', menu.tagName === 'NAV' && !!menu.getAttribute('aria-label') && btn.getAttribute('aria-label') === 'Menu' && !open());
   check('the current page is marked', menu.querySelector('[aria-current="page"]')?.textContent === 'News' && menu.querySelectorAll('[aria-current]').length === 1);
   btn.focus(); btn.click(); check('the button opens it', open() && btn.getAttribute('aria-label') === 'Close menu');
   key('ArrowDown'); check('Arrow Down reaches the first page', d.activeElement.textContent === 'Cars');
-  key('ArrowUp'); check('...and wraps to the last', d.activeElement.textContent === 'Community');
+  key('ArrowUp'); check('...and wraps to the last', d.activeElement.textContent === 'Referrals');
   key('Home'); check('Home is the first', d.activeElement.textContent === 'Cars');
   key('Escape'); check('Escape closes it and returns focus to the button', !open() && d.activeElement === btn);
   btn.click(); d.body.click(); check('a click outside closes it', !open());
   btn.click(); const a = menu.querySelector('a'); a.addEventListener('click', e => e.preventDefault()); a.click(); check('choosing a page closes it', !open());
   btn.click(); btn.style.display = 'none'; w.dispatchEvent(new w.Event('resize')); check('growing back to the tabs closes it', !open());
   btn.style.display = ''; btn.click(); d.getElementById('openSightingDrawer').focus(); check('focus leaving it closes it', !open());
+}
+console.log('4. The referral page');
+{
+  const ref = read('public/referrals.html');
+  check('/referrals is its own page, with Referrals as the seventh tab, marked by the shared nav highlight', /data-nav="referrals"/.test(ref) && order(ref.slice(ref.indexOf('class="site-nav'), ref.indexOf('</nav>', ref.indexOf('class="site-nav')))) === NAV.join());
+  check('its title is just the brand; search wording lives in description and og tags', /<title>CybercabHunter<\/title>/.test(ref) && /og:title" content="Tesla Robotaxi Referral/.test(ref) && /rel="canonical" href="https:\/\/cybercabhunter.com\/referrals"/.test(ref));
+  check('not inside Community or Social', !/referral/i.test(read('public/community.html').replace(/data-nav="referrals"[\s\S]*?<\/a>/g, '').replace(/href="\/referrals"/g, '')));
 }
 t.finish();

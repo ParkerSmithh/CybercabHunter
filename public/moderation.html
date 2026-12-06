@@ -94,6 +94,7 @@
         <button id="modTabNews" type="button" role="tab" data-tab="news" aria-selected="false" aria-controls="modPanelNews" class="city-filter inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full text-sm font-semibold border transition-colors">NEWS</button>
         <button id="modTabSocial" type="button" role="tab" data-tab="social" aria-selected="false" aria-controls="modPanelSocial" class="city-filter inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full text-sm font-semibold border transition-colors">SOCIAL <span id="modCountSocial" class="text-xs opacity-70"></span></button>
         <button id="modTabGmail" type="button" role="tab" data-tab="gmail" aria-selected="false" aria-controls="modPanelGmail" class="city-filter inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full text-sm font-semibold border transition-colors">GMAIL LINK</button>
+        <button id="modTabReferrals" type="button" role="tab" data-tab="referrals" aria-selected="false" aria-controls="modPanelReferrals" class="city-filter inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full text-sm font-semibold border transition-colors">REFERRALS <span id="modCountReferrals" class="text-xs opacity-70"></span></button>
       </div>
 
       <div id="modPanelVehicles" role="tabpanel" aria-labelledby="modTabVehicles">
@@ -319,6 +320,31 @@
         </section>
         <p id="modGmailDetailError" role="status" class="hidden text-sm text-slate-300">Couldn't load the detail. <button id="modGmailDetailRetry" type="button" class="ml-1 text-gold hover:underline">Try again</button></p>
       </div>
+
+      <!-- Referrals (js/moderation-referrals.js; worker/referrals.js): the
+           referral directory's reports, listings, history and program settings. -->
+      <div id="modPanelReferrals" role="tabpanel" aria-labelledby="modTabReferrals" class="hidden">
+        <section aria-labelledby="modRefListHeading" class="glass rounded-2xl p-5 mb-8 max-sm:p-4 max-sm:mb-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="modRefListHeading" class="font-display font-bold text-xl">REFERRAL LISTINGS</h2>
+            <form id="modRefSearch" class="flex gap-2" role="search"><input id="modRefQuery" type="search" placeholder="Code, link or @handle" aria-label="Search referrals" class="min-h-[40px] px-3 rounded-lg bg-white/[0.04] border border-white/10 text-sm text-white w-56 max-sm:w-40"><button class="min-h-[40px] px-4 rounded-lg border border-white/15 text-sm font-semibold">Search</button></form>
+          </div>
+          <div id="modRefViews" role="group" aria-label="Listing view" class="flex flex-wrap gap-2 mt-4">
+            <button type="button" data-ref-view="reported" aria-pressed="true" class="px-3 min-h-[36px] rounded-full border border-white/15 text-xs font-semibold">Reported</button>
+            <button type="button" data-ref-view="active" aria-pressed="false" class="px-3 min-h-[36px] rounded-full border border-white/15 text-xs font-semibold">Active</button>
+            <button type="button" data-ref-view="ended" aria-pressed="false" class="px-3 min-h-[36px] rounded-full border border-white/15 text-xs font-semibold">Ended</button>
+            <button type="button" data-ref-view="reposts" aria-pressed="false" class="px-3 min-h-[36px] rounded-full border border-white/15 text-xs font-semibold">Frequent reposts</button>
+          </div>
+          <p id="modRefStatus" class="text-sm text-slate-400 mt-4" aria-live="polite"></p>
+          <ul id="modRefList" class="mt-4 flex flex-col gap-3"></ul>
+        </section>
+        <section aria-labelledby="modRefSettingsHeading" class="glass rounded-2xl p-5 mb-8 max-sm:p-4 max-sm:mb-5">
+          <h2 id="modRefSettingsHeading" class="font-display font-bold text-xl">REFERRAL PROGRAM SETTINGS</h2>
+          <p class="text-xs text-slate-500 mt-2">Shared by the website and the app. Enter only what Tesla has officially confirmed, with its source. Saving never changes or removes listings.</p>
+          <form id="modRefSettings" class="mt-4 grid gap-4 sm:grid-cols-2 text-sm"></form>
+          <p id="modRefSettingsStatus" class="text-sm text-slate-400 mt-3" aria-live="polite"></p>
+        </section>
+      </div>
     </div>
 
   </div>
@@ -348,9 +374,10 @@
   </form>
 </dialog>
 
-<script src="js/moderation.js?v=18"></script>
+<script src="js/moderation.js?v=19"></script>
 <script src="js/moderation-news.js?v=6"></script>
 <script src="js/moderation-social.js?v=3"></script>
 <script src="js/moderation-gmail.js?v=1"></script>
+<script src="js/moderation-referrals.js?v=1"></script>
 </body>
 </html>
