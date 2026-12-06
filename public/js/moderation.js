@@ -294,7 +294,7 @@
   // "Review reports") opens Social. Opening News or Social tells
   // js/moderation-news.js / js/moderation-social.js to load its panel, and
   // Gmail Link, js/moderation-gmail.js (its headline counts load here, below).
-  const TABS = ['vehicles', 'images', 'news', 'social', 'gmail'];
+  const TABS = ['vehicles', 'images', 'news', 'social', 'gmail', 'referrals'];
   let activeTab = 'vehicles';
   try { const saved = localStorage.getItem('moderationTab'); if (TABS.includes(saved)) activeTab = saved; } catch (e) { /* default */ }
   if (/^#social/.test(location.hash)) activeTab = 'social';
@@ -305,14 +305,17 @@
     if ($('modTabNews')) $('modTabNews').setAttribute('aria-selected', String(activeTab === 'news'));
     if ($('modTabSocial')) $('modTabSocial').setAttribute('aria-selected', String(activeTab === 'social'));
     if ($('modTabGmail')) $('modTabGmail').setAttribute('aria-selected', String(activeTab === 'gmail'));
+    if ($('modTabReferrals')) $('modTabReferrals').setAttribute('aria-selected', String(activeTab === 'referrals'));
     show('modPanelVehicles', activeTab === 'vehicles');
     show('modPanelImages', activeTab === 'images');
     if ($('modPanelNews')) show('modPanelNews', activeTab === 'news');
     if ($('modPanelSocial')) show('modPanelSocial', activeTab === 'social');
     if ($('modPanelGmail')) show('modPanelGmail', activeTab === 'gmail');
+    if ($('modPanelReferrals')) show('modPanelReferrals', activeTab === 'referrals');
     if (activeTab === 'news') document.dispatchEvent(new CustomEvent('cch:moderation-news'));
     if (activeTab === 'social') document.dispatchEvent(new CustomEvent('cch:moderation-social'));
     if (activeTab === 'gmail') document.dispatchEvent(new CustomEvent('cch:moderation-gmail'));
+    if (activeTab === 'referrals') document.dispatchEvent(new CustomEvent('cch:moderation-referrals'));
     try { localStorage.setItem('moderationTab', activeTab); } catch (e) { /* not essential */ }
   }
 
@@ -496,7 +499,7 @@
   }
 
   function setupActions() {
-    ['modTabVehicles', 'modTabImages', 'modTabNews', 'modTabSocial', 'modTabGmail'].filter(id => $(id)).forEach(id => $(id).addEventListener('click', () => setTab($(id).dataset.tab)));
+    ['modTabVehicles', 'modTabImages', 'modTabNews', 'modTabSocial', 'modTabGmail', 'modTabReferrals'].filter(id => $(id)).forEach(id => $(id).addEventListener('click', () => setTab($(id).dataset.tab)));
     setTab(activeTab);
     const onQueueClick = e => {
       const btn = e.target.closest('button[data-action]');

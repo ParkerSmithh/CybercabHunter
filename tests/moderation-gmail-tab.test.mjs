@@ -95,7 +95,7 @@ async function run() {
     const page = await openPage(ctx, 's-mod');
     const d = page.d;
     check('the Fare & wait card is gone (and its script)', !/Fare &amp; wait|Fare & wait/.test(HTML) && !d.getElementById('modFareReports') && !/moderation-fare-reports/.test(HTML));
-    check('a GMAIL LINK button after SOCIAL, same style', d.querySelector('#modTabs [role="tab"]:last-child').id === 'modTabGmail' && page.text('modTabGmail') === 'GMAIL LINK' && d.getElementById('modTabGmail').className === d.getElementById('modTabNews').className);
+    check('a GMAIL LINK button after SOCIAL, same style', d.getElementById('modTabGmail').previousElementSibling.id === 'modTabSocial' && page.text('modTabGmail') === 'GMAIL LINK' && d.getElementById('modTabGmail').className === d.getElementById('modTabNews').className);
     check('the Gmail linking card now lives only in the Gmail Link tab', !!d.getElementById('modForwardingStats').closest('#modPanelGmail') && !page.visible('modPanelGmail'));
     check('headings in capitals', ['RIDER GMAIL LINKING', 'APPROVED IMAGES', 'SOCIAL OVERVIEW', 'SOCIAL REPORTS', 'PINNED ANNOUNCEMENT', 'PINNED POSTS'].every(h => [...d.querySelectorAll('h2')].some(x => x.textContent.trim() === h)));
     check('the detail is not fetched until the tab opens', page.text('modGmailFunnel') === 'Loading');
