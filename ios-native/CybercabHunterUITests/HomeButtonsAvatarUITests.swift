@@ -24,14 +24,14 @@ final class HomeButtonsAvatarUITests: XCTestCase {
         let app = XCUIApplication.forTests()
         app.launchArguments = ["-tab", "home", "-apiBase", Self.server, "-session", "s-frank"]
         app.launch()
-        let news = app.buttons["homeViewNews"], explore = app.buttons["homeExplore"]
+        let news = app.buttons["homeViewNews"], explore = app.buttons["homeReferral"]
         XCTAssertTrue(news.waitForExistence(timeout: 15) && explore.exists)
         shot(app, "home-buttons")
         let screen = app.windows.firstMatch.frame.width
         // Label + 10 pt + arrow + 2 × 16 pt padding: well under the old "Browse sightings" footprint.
         XCTAssertLessThan(news.frame.width, 150, "View News fits its label: \(news.frame.width)")
         XCTAssertGreaterThanOrEqual(news.frame.height, 43.5)
-        XCTAssertLessThan(explore.frame.width, 95, "Explore fits its label: \(explore.frame.width)")
+        XCTAssertLessThan(explore.frame.width, 120, "Referral (gift, label, arrow) fits its label: \(explore.frame.width)")
         XCTAssertGreaterThanOrEqual(explore.frame.height, 43.5, "44 pt (allowing for rounding)")
         XCTAssertEqual(news.frame.midY, explore.frame.midY, accuracy: 2, "same row")
         // Both on screen with the 16 pt gutters; the pair (and its 18 pt gap) must also fit 320 − 32 pt (iPhone SE 1st gen, the narrowest).
@@ -43,7 +43,7 @@ final class HomeButtonsAvatarUITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(explore.waitForExistence(timeout: 10))
         explore.tap()
-        XCTAssertTrue(app.staticTexts["roiTitle"].waitForExistence(timeout: 10), "Explore → native Simulation")
+        XCTAssertTrue(app.descendants(matching: .any)["referralStatus"].waitForExistence(timeout: 10), "Referral → native Referrals")
     }
 
     func testAvatarHasNoGlassBubbleAndOpensAccount() throws {

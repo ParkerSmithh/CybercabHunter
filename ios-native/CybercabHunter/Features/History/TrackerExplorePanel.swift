@@ -29,6 +29,11 @@ struct TrackerExplorePanel: View {
                     Label(kind.title, systemImage: kind == .fleet ? "chart.xyaxis.line" : "dollarsign.circle")
                 }
             }
+            // Simulation (Home's Explore button became Referral).
+            NavigationLink(value: ExploreRoute.simulation(.roi)) {
+                Label("Fleet simulation", systemImage: "chart.bar.xaxis")
+            }
+            .accessibilityIdentifier("homeSimulation")
         }
         .glassCard()
         .task {

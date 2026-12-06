@@ -104,15 +104,16 @@ private struct HomeHero: View {
                 }
                 .accessibilityLabel("View News")
                 .accessibilityIdentifier("homeViewNews")
-                NavigationLink(value: ExploreRoute.simulation(.roi)) {
-                    HStack(spacing: 10) { Text("Explore"); Image(systemName: "arrow.right") }
+                // Robotaxi Referrals (was Explore; Simulation is now in the panel below the hero).
+                NavigationLink(value: ExploreRoute.referrals) {
+                    HStack(spacing: 8) { Image(systemName: "gift"); Text("Referral"); Image(systemName: "arrow.right") }
                         .font(.inter(13, .semibold)).foregroundStyle(Color.brandGold)
                         .fixedSize()
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
-                .accessibilityLabel("Explore")
-                .accessibilityIdentifier("homeExplore")
+                .accessibilityLabel("Referral")
+                .accessibilityIdentifier("homeReferral")
             }
             .buttonStyle(.plain)
         }

@@ -188,6 +188,14 @@ const place = (id, lat, lng) => d1.exec(`UPDATE vehicle_observations SET map_lat
 place(sights.approved1, 30.263, -97.745);
 place(sights.approved3, 32.792, -96.8);
 
+// --referrals: the referral directory opened with FICTIONAL test listings (local
+// only; production stays "awaiting launch" with submissions off). The domain is
+// a reserved .test name, never a real Tesla domain.
+if (args.includes('--referrals')) {
+  const asMod = { method: 'PUT', session: 's-mod', json: { status: 'active', submissions_enabled: true, allowed_domains: ['ref.example-tesla.test'], code_hint: 'Test codes only (local).' } };
+  await api(asMod.method, '/api/moderation/referrals/settings', asMod);
+  for (const [who, code] of [['bob', 'BOBTEST1'], ['carol', 'CAROLTEST2'], ['dave', 'DAVETEST3']]) await api('POST', '/api/referrals', { session: `s-${who}`, json: { code } });
+}
 const port = flag('--serve');
 const out = flag('--fixtures');
 if (port) {

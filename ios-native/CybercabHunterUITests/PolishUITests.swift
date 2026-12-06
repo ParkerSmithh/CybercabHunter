@@ -130,7 +130,7 @@ final class PolishUITests: XCTestCase {
     func testSimulationPicturesInsideTheirCards() throws {
         let app = XCUIApplication.forTests()
         app.launch()
-        app.buttons["homeExplore"].tap()
+        tapHomeLink(app, "homeSimulation")
         XCTAssertTrue(app.staticTexts["roiTitle"].waitForExistence(timeout: 10))
         app.swipeUp(velocity: .slow)
         shot(app, "roi-inputs-card")

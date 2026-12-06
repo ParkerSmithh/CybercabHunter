@@ -18,9 +18,7 @@ final class ParityUITests: XCTestCase {
     func testSimulationCybercabDoorsAndModelPictures() throws {
         let app = XCUIApplication.forTests()
         app.launch()
-        let explore = app.buttons["homeExplore"]
-        XCTAssertTrue(explore.waitForExistence(timeout: 20))
-        explore.tap()
+        tapHomeLink(app, "homeSimulation")
         XCTAssertTrue(app.staticTexts["roiTitle"].waitForExistence(timeout: 10))
         let car = app.descendants(matching: .any)["cybercabDoors"]
         let doors = app.buttons["cybercabDoorsButton"]

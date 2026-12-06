@@ -27,17 +27,17 @@ final class Phase7UITests: XCTestCase {
         let app = XCUIApplication.forTests()
         app.launch()
         XCTAssertTrue(app.buttons["homeViewNews"].waitForExistence(timeout: 20))
-        XCTAssertTrue(app.buttons["homeExplore"].isHittable)
+        XCTAssertTrue(app.buttons["homeReferral"].isHittable)
         XCTAssertEqual(app.buttons["homeViewNews"].label, "View News")
-        XCTAssertEqual(app.buttons["homeExplore"].label, "Explore")
+        XCTAssertEqual(app.buttons["homeReferral"].label, "Referral")
         XCTAssertFalse(app.buttons["exploreDMV"].exists)
         for title in ["Home", "Zones", "Cars", "Sightings", "Community"] {
             XCTAssertTrue(app.tabBars.buttons[title].exists)
         }
         shot(app, "home-navigation")
-        for (id, title) in [("homeViewNews", "newsTitle"), ("homeExplore", "roiTitle")] {
+        for (id, title) in [("homeViewNews", "newsTitle"), ("homeReferral", "referralStatus"), ("homeSimulation", "roiTitle")] {
             openHomeLink(app, id)
-            XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 10))
+            XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 10) || app.descendants(matching: .any)[title].waitForExistence(timeout: 5))
             XCTAssertEqual(app.webViews.count, 0)
             app.navigationBars.buttons.element(boundBy: 0).tap()
             XCTAssertTrue(app.buttons["homeViewNews"].waitForExistence(timeout: 10))
@@ -53,7 +53,7 @@ final class Phase7UITests: XCTestCase {
     func testSimulationROIAndFleetEta() throws {
         let app = XCUIApplication.forTests()
         app.launch()
-        openHomeLink(app, "homeExplore")
+        openHomeLink(app, "homeSimulation")
         XCTAssertTrue(app.staticTexts["roiTitle"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.navigationBars.firstMatch.staticTexts["Simulation"].exists, "no redundant title")
         shot(app, "p7-roi")

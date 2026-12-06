@@ -23,7 +23,7 @@ final class FleetROI2UITests: XCTestCase {
     }
     private func open(_ app: XCUIApplication) {
         app.launch()
-        let explore = app.buttons["homeExplore"]
+        let explore = app.buttons["homeSimulation"]
         XCTAssertTrue(app.scrollViews.firstMatch.waitForExistence(timeout: 20))
         reveal(explore, in: app, swipes: 10)
         explore.tap()
