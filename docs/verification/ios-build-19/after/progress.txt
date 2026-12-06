@@ -1,0 +1,6 @@
+21:30:08 pass 1 stopped: the pan test labelled rows with the expected city; test fixed, restarting
+21:30:17 build start
+21:30:27 STOP: resources low (memory free 41%, disk 871 MB)
+21:30:32 build exit 125 TEST BUILD SUCCEEDED
+22:39:33 build start
+22:39:43 build exit 0 TEST BUILD SUCCEEDED

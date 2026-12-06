@@ -1,0 +1,18 @@
+CCH UI iPhone 16 Pro | 1-first-open | austin | top 27.5 bottom 27.5 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 1b-austin | austin | top 27.5 bottom 27.5 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 2-austin-to-dallas | dallas | top 59.0 bottom 59.0 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 3-dallas-to-austin | austin | top 27.5 bottom 27.5 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 4-dallas-again | dallas | top 59.0 bottom 59.0 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 5-returning-to-zones | dallas | top 59.0 bottom 59.0 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 6-back-from-background | dallas | top 59.0 bottom 59.0 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 7-after-rotation | dallas | top 59.0 bottom 59.0 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 8-austin-after-rotation | austin | top 27.5 bottom 27.5 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 13a-largest-text-first-open | austin | top 27.5 bottom 27.5 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 13-largest-text | austin | top 27.5 bottom 27.5 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 14-largest-text | dallas | top 59.0 bottom 59.0 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 9a-first-open | dallas | top 59.0 bottom 59.0 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 9-before-pan | austin | top 27.5 bottom 27.5 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 9b-pan | austin | first vertex moved 152.0 pt by the drag
+CCH UI iPhone 16 Pro | 10-pan-kept | austin | first vertex moved 0.0 pt after background and tab switch
+CCH UI iPhone 16 Pro | 11-switch-after-pan | dallas | top 59.0 bottom 59.0 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 12-back-to-austin-after-pan | austin | top 27.5 bottom 27.5 left 16.0 right 68.0 underButtons 0 | CLEAR

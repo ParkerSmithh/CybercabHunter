@@ -1,0 +1,11 @@
+20:30:07 build start
+20:34:08 build exit 0 TEST BUILD SUCCEEDED
+20:41:11 STOP: resources low (memory free 31%, disk 1 GB)
+20:41:16 6F9CD786-4A67-4A7B-92BB-8712E8B90224 exit 125 passed=3 failed=6
+20:41:20 STOP: resources low (memory free 53%, disk 1 GB)
+20:41:20 finished
+20:43:33 build start
+20:46:43 build exit 0 TEST BUILD SUCCEEDED
+21:02:29 28A71553-26A9-4A28-9A84-41438BB75545 exit 65 passed=2 failed=7
+21:19:09 6AFCF6EC-D6DB-4D12-AF5D-2B9565776F20 exit 65 passed=1 failed=8
+21:19:18 baseline stopped after the 17e (owner's shortcut): 18 Pro, Duo, SE second pass skipped

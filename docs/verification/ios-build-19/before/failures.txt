@@ -1,0 +1,21 @@
+-[CybercabHunterUITests.HomeLayoutUITests testHomePanelLinksDefaultText] : XCTAssertGreaterThanOrEqual failed: ("19.666666666666742") is less than ("43.5") - fleet: a 44 pt touch target
+-[CybercabHunterUITests.HomeLayoutUITests testHomePanelLinksDefaultText] : XCTAssertGreaterThanOrEqual failed: ("19.666666666666515") is less than ("43.5") - fares: a 44 pt touch target
+-[CybercabHunterUITests.HomeLayoutUITests testHomePanelLinksDefaultText] : XCTAssertGreaterThanOrEqual failed: ("19.66666666666663") is less than ("43.5") - simulation: a 44 pt touch target
+-[CybercabHunterUITests.HomeLayoutUITests testHomePanelLinksLargestText] : XCTAssertGreaterThanOrEqual failed: ("42.66666666666674") is less than ("43.5") - fleet: a 44 pt touch target
+-[CybercabHunterUITests.HomeLayoutUITests testHomePanelLinksLargestText] : XCTAssertGreaterThanOrEqual failed: ("42.66666666666674") is less than ("43.5") - fares: a 44 pt touch target
+-[CybercabHunterUITests.HomeLayoutUITests testHomePanelLinksLargestText] : XCTAssertGreaterThanOrEqual failed: ("42.666666666666515") is less than ("43.5") - simulation: a 44 pt touch target
+-[CybercabHunterUITests.ZoneFramingUITests testManualPanIsKeptAndASwitchReframes] : failed - no settled framing for austin
+-[CybercabHunterUITests.ZoneFramingUITests testManualPanIsKeptAndASwitchReframes] : failed - no settled framing for austin
+-[CybercabHunterUITests.ZoneFramingUITests testManualPanIsKeptAndASwitchReframes] : failed - no settled framing for austin
+-[CybercabHunterUITests.ZoneFramingUITests testManualPanIsKeptAndASwitchReframes] : XCTAssertTrue failed - CCH UI iPhone 16 Pro | 11-switch-after-pan | dallas | top -62.0 bottom 180.0 left -74.3 right 158.3 underButtons 
+-[CybercabHunterUITests.HomeLayoutUITests testHomePanelLinksDefaultText] : XCTAssertGreaterThanOrEqual failed: ("19.666666666666742") is less than ("43.5") - fleet: a 44 pt touch target
+-[CybercabHunterUITests.HomeLayoutUITests testHomePanelLinksDefaultText] : XCTAssertGreaterThanOrEqual failed: ("19.666666666666515") is less than ("43.5") - fares: a 44 pt touch target
+-[CybercabHunterUITests.HomeLayoutUITests testHomePanelLinksDefaultText] : XCTAssertGreaterThanOrEqual failed: ("19.66666666666663") is less than ("43.5") - simulation: a 44 pt touch target
+-[CybercabHunterUITests.HomeLayoutUITests testHomePanelLinksLargestText] : XCTAssertGreaterThanOrEqual failed: ("42.66666666666674") is less than ("43.5") - fleet: a 44 pt touch target
+-[CybercabHunterUITests.HomeLayoutUITests testHomePanelLinksLargestText] : XCTAssertGreaterThanOrEqual failed: ("42.666666666666515") is less than ("43.5") - fares: a 44 pt touch target
+-[CybercabHunterUITests.HomeLayoutUITests testHomePanelLinksLargestText] : XCTAssertGreaterThanOrEqual failed: ("42.66666666666629") is less than ("43.5") - simulation: a 44 pt touch target
+-[CybercabHunterUITests.ZoneFramingUITests testFirstOpenSwitchingReturningBackgroundAndRotation] : failed - no settled framing for austin
+-[CybercabHunterUITests.ZoneFramingUITests testManualPanIsKeptAndASwitchReframes] : failed - no settled framing for austin
+-[CybercabHunterUITests.ZoneFramingUITests testManualPanIsKeptAndASwitchReframes] : failed - no settled framing for austin
+-[CybercabHunterUITests.ZoneFramingUITests testManualPanIsKeptAndASwitchReframes] : failed - no settled framing for austin
+-[CybercabHunterUITests.ZoneFramingUITests testManualPanIsKeptAndASwitchReframes] : XCTAssertTrue failed - iPhone 17e | 11-switch-after-pan | dallas | top -57.8 bottom 175.5 left -73.0 right 157.0 underButtons 0 | CLIPPE

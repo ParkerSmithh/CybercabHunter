@@ -1,0 +1,21 @@
+22:51:08 unit start
+22:52:42 unit exit 0 passed 8 failed 0
+    ◇ Test failedCodeExchangeKeepsOnlyTheErrorCode() started.
+    ◇ Test failedRefreshIsARefusal() started.
+    ✔ Test failedCodeExchangeKeepsOnlyTheErrorCode() passed after 0.001 seconds.
+    ✔ Test failedRefreshIsARefusal() passed after 0.001 seconds.
+22:52:46 framing start
+22:56:19 framing exit 0 passed 3 failed 0
+22:56:23 home-largest start
+22:58:41 home-largest exit 0 passed 1 failed 0
+22:58:45 zones-home start
+23:21:52 zones-home exit 65 passed 7 failed 3
+    Test Case '-[CybercabHunterUITests.ZonesReplayCityUITests testDallasHoldsForTheSessionAndAFreshLaunchIsAustin]' failed (27.311 seconds).
+    Test Case '-[CybercabHunterUITests.ZonesStyleUITests testZonesMarkersClustersAndControls]' failed (50.297 seconds).
+    Test Case '-[CybercabHunterUITests.ZonesUITests testZonesHeatmapAndReplayAreNative]' failed (48.254 seconds).
+    Test Suite 'CybercabHunterUITests.xctest' failed at 2026-12-05 23:11:49.402.
+    Test Suite 'Selected tests' failed at 2026-12-05 23:11:49.403.
+    Test Suite 'ZonesReplayCityUITests' failed at 2026-12-05 23:08:07.730.
+    Test Suite 'ZonesStyleUITests' failed at 2026-12-05 23:08:58.032.
+    Test Suite 'ZonesUITests' failed at 2026-12-05 23:11:49.396.
+23:21:59 DONE

@@ -1,0 +1,15 @@
+CCH iPhone-SE-3rd-generation | 1-first-open | austin | top 16.0 bottom 16.0 left 52.5 right 104.5 underButtons 0 | CLEAR
+CCH iPhone-SE-3rd-generation | 2-austin-to-dallas | dallas | top 16.0 bottom 16.0 left 34.8 right 86.8 underButtons 0 | CLEAR
+CCH iPhone-SE-3rd-generation | 3-dallas-to-austin | austin | top 16.0 bottom 16.0 left 52.5 right 104.5 underButtons 0 | CLEAR
+CCH iPhone-SE-3rd-generation | 4-dallas-again | dallas | top 16.0 bottom 16.0 left 34.8 right 86.8 underButtons 0 | CLEAR
+CCH iPhone-SE-3rd-generation | 5-returning-to-zones | dallas | top 16.0 bottom 16.0 left 34.8 right 86.8 underButtons 0 | CLEAR
+CCH iPhone-SE-3rd-generation | 6-back-from-background | dallas | top 16.0 bottom 16.0 left 34.8 right 86.8 underButtons 0 | CLEAR
+CCH iPhone-SE-3rd-generation | 7-after-rotation | dallas | top 16.0 bottom 16.0 left 34.8 right 86.8 underButtons 0 | CLEAR
+CCH iPhone-SE-3rd-generation | 8-austin-after-rotation | austin | top 16.0 bottom 16.0 left 52.5 right 104.5 underButtons 0 | CLEAR
+CCH iPhone-SE-3rd-generation | 13-largest-text | austin | top 16.0 bottom 16.0 left 52.5 right 104.5 underButtons 0 | CLEAR
+CCH iPhone-SE-3rd-generation | 14-largest-text | dallas | top 16.0 bottom 16.0 left 34.8 right 86.8 underButtons 0 | CLEAR
+CCH iPhone-SE-3rd-generation | 9-before-pan | austin | top 16.0 bottom 16.0 left 34.8 right 86.8 underButtons 0 | CLEAR
+CCH iPhone-SE-3rd-generation | 10-pan-kept | austin | first vertex moved 0.0 pt after background and tab switch
+CCH iPhone-SE-3rd-generation | 11-switch-after-pan | dallas | top -93.7 bottom 125.7 left -58.4 right 179.9 underButtons 0 | CLIPPED
+CCH iPhone-SE-3rd-generation | 12-back-to-austin-after-pan | austin | top 16.0 bottom 16.0 left 52.5 right 104.5 underButtons 0 | CLEAR
+CCH iPhone-SE-3rd-generation | default-text | gap 387.0 | statsTop 921.5 | screen 667 | fleet 125x20@32,758 | fares 119x20@32,789 | simulation 148x20@32,820 | referral@490

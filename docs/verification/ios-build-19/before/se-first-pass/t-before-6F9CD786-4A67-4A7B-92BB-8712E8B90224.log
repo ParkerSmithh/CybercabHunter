@@ -1,0 +1,777 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project CybercabHunter.xcodeproj -scheme CybercabHunter -derivedDataPath /private/tmp/claude-501/s/701733402752/scratchpad/dd-before -destination "platform=iOS Simulator,id=6F9CD786-4A67-4A7B-92BB-8712E8B90224" -parallel-testing-enabled NO "-only-testing:CybercabHunterUITests/ZoneFramingUITests" "-only-testing:CybercabHunterUITests/HomeLayoutUITests"
+
+2026-12-05 20:34:20.259 xcodebuild[2782:30147] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-05 20:35:38.426068-0600 CybercabHunterUITests-Runner[3060:33347] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-05 20:36:25.605.
+Test Suite 'CybercabHunterUITests.xctest' started at 2026-12-05 20:36:25.607.
+Test Suite 'HomeLayoutUITests' started at 2026-12-05 20:36:25.607.
+Test Case '-[CybercabHunterUITests.HomeLayoutUITests testHomePanelLinksDefaultText]' started.
+    t =     0.08s Start Test at 2026-12-05 20:36:25.688
+    t =     1.09s Set Up
+    t =     1.11s Open com.cybercabhunter.native
+    t =     1.11s     Launch com.cybercabhunter.native
+2026-12-05 20:36:27.695 xcodebuild[2782:30147] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-05 20:36:27.696 xcodebuild[2782:30147] [MT] IDELaunchParametersSnapshot: no debugger version
+objc[3060]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.Mpwmc9/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10a874398) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.Mpwmc9/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10a9ac310). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+2026-12-05 20:36:28.085 xcodebuild[2782:30147] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =    15.84s         Setting up automation session
+    t =    21.05s         Wait for com.cybercabhunter.native to idle
+    t =    28.20s Waiting 20.0s for "homeViewNews" Button to exist
+    t =    29.30s     Checking `Expect predicate `existsNoRetry == 1` for object "homeViewNews" Button`
+    t =    29.30s         Checking existence of `"homeViewNews" Button`
+    t =    30.50s Waiting 20.0s for StaticText (First Match) to exist
+    t =    31.52s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    31.52s         Checking existence of `StaticText (First Match)`
+    t =    31.70s Checking existence of `"homeHistory-fleet" Button`
+    t =    31.98s Checking existence of `"homeHistory-fares" Button`
+    t =    32.13s Checking existence of `"homeSimulation" Button`
+    t =    32.32s Find the StaticText (First Match)
+    t =    33.06s Find the "homeViewNews" Button
+    t =    33.79s Find the "headline-Cybercabs Registered" StaticText
+    t =    33.95s Find the Window (First Match)
+    t =    34.49s Find the "Fleet History" Button
+    t =    34.80s Find the "Fleet History" Button
+    t =    34.92s Find the "Fleet History" Button
+    t =    35.05s Find the "Fleet History" Button
+    t =    35.14s Checking existence of `"Fleet History" Button`
+    t =    35.28s Find the "Fare History" Button
+    t =    35.40s Find the "Fare History" Button
+    t =    35.55s Find the "Fare History" Button
+    t =    35.69s Find the "Fare History" Button
+    t =    35.79s Checking existence of `"Fare History" Button`
+    t =    35.88s Find the "homeSimulation" Button
+    t =    35.98s Find the "homeSimulation" Button
+    t =    36.09s Find the "homeSimulation" Button
+    t =    36.17s Find the "homeSimulation" Button
+    t =    36.37s Checking existence of `"homeSimulation" Button`
+    t =    36.45s Checking existence of `"homeReferral" Button`
+    t =    36.52s Find the "homeReferral" Button
+    t =    36.60s Checking existence of `"homeReferral" Button`
+HOME CCH iPhone-SE-3rd-generation | default-text | gap 387.0 | statsTop 921.5 | screen 667 | fleet 125x20@32,758 | fares 119x20@32,789 | simulation 148x20@32,820 | referral@490
+    t =    36.76s Find the Target Application 'com.cybercabhunter.native'
+    t =    36.98s Checking existence of `"Fleet History" Button`
+    t =    37.07s Find the "Fleet History" Button
+    t =    37.40s Swipe up Target Application 'com.cybercabhunter.native'
+    t =    37.40s     Wait for com.cybercabhunter.native to idle
+    t =    37.43s     Find the Target Application 'com.cybercabhunter.native'
+    t =    37.50s     Check for interrupting elements affecting "Cybercab Hunter" Application
+    t =    37.74s     Synthesize event
+    t =    38.42s     Wait for com.cybercabhunter.native to idle
+    t =    40.46s Tap "Fleet History" Button
+    t =    40.47s     Wait for com.cybercabhunter.native to idle
+    t =    40.51s     Find the "Fleet History" Button
+    t =    40.62s     Check for interrupting elements affecting "Fleet History" Button
+    t =    40.80s     Synthesize event
+    t =    41.19s     Wait for com.cybercabhunter.native to idle
+    t =    42.09s Waiting 10.0s for "Fleet History" NavigationBar to exist
+    t =    43.15s     Checking `Expect predicate `existsNoRetry == 1` for object "Fleet History" NavigationBar`
+    t =    43.15s         Checking existence of `"Fleet History" NavigationBar`
+    t =    43.38s Tap Button (First Match)
+    t =    43.38s     Wait for com.cybercabhunter.native to idle
+    t =    43.39s     Find the Button (First Match)
+    t =    43.43s     Check for interrupting elements affecting "BackButton" Button
+    t =    43.48s     Synthesize event
+    t =    44.02s     Wait for com.cybercabhunter.native to idle
+    t =    44.32s Waiting 10.0s for "homeViewNews" Button to exist
+    t =    45.37s     Checking `Expect predicate `existsNoRetry == 1` for object "homeViewNews" Button`
+    t =    45.37s         Checking existence of `"homeViewNews" Button`
+    t =    45.53s Find the "homeViewNews" Button
+    t =    45.70s Swipe down Target Application 'com.cybercabhunter.native'
+    t =    45.70s     Wait for com.cybercabhunter.native to idle
+    t =    45.71s     Find the Target Application 'com.cybercabhunter.native'
+    t =    45.82s     Check for interrupting elements affecting "Cybercab Hunter" Application
+    t =    45.95s     Synthesize event
+    t =    46.46s     Wait for com.cybercabhunter.native to idle
+    t =    47.85s Checking existence of `"Fare History" Button`
+    t =    48.00s Find the "Fare History" Button
+    t =    48.17s Swipe up Target Application 'com.cybercabhunter.native'
+    t =    48.17s     Wait for com.cybercabhunter.native to idle
+    t =    48.19s     Find the Target Application 'com.cybercabhunter.native'
+    t =    48.36s     Check for interrupting elements affecting "Cybercab Hunter" Application
+    t =    48.50s     Synthesize event
+    t =    49.09s     Wait for com.cybercabhunter.native to idle
+    t =    51.14s Tap "Fare History" Button
+    t =    51.14s     Wait for com.cybercabhunter.native to idle
+    t =    51.15s     Find the "Fare History" Button
+    t =    51.25s     Check for interrupting elements affecting "Fare History" Button
+    t =    51.38s     Synthesize event
+    t =    51.74s     Wait for com.cybercabhunter.native to idle
+    t =    52.16s Waiting 10.0s for "Fare History" NavigationBar to exist
+    t =    53.24s     Checking `Expect predicate `existsNoRetry == 1` for object "Fare History" NavigationBar`
+    t =    53.24s         Checking existence of `"Fare History" NavigationBar`
+    t =    53.36s Tap Button (First Match)
+    t =    53.36s     Wait for com.cybercabhunter.native to idle
+    t =    53.49s     Find the Button (First Match)
+    t =    53.54s     Check for interrupting elements affecting "BackButton" Button
+    t =    53.61s     Synthesize event
+    t =    54.05s     Wait for com.cybercabhunter.native to idle
+    t =    54.56s Waiting 10.0s for "homeViewNews" Button to exist
+    t =    55.65s     Checking `Expect predicate `existsNoRetry == 1` for object "homeViewNews" Button`
+    t =    55.65s         Checking existence of `"homeViewNews" Button`
+    t =    55.90s Find the "homeViewNews" Button
+    t =    56.10s Swipe down Target Application 'com.cybercabhunter.native'
+    t =    56.10s     Wait for com.cybercabhunter.native to idle
+    t =    56.11s     Find the Target Application 'com.cybercabhunter.native'
+    t =    56.23s     Check for interrupting elements affecting "Cybercab Hunter" Application
+    t =    56.42s     Synthesize event
+    t =    56.96s     Wait for com.cybercabhunter.native to idle
+    t =    59.18s Checking existence of `"homeSimulation" Button`
+    t =    59.36s Find the "homeSimulation" Button
+    t =    59.64s Swipe up Target Application 'com.cybercabhunter.native'
+    t =    59.64s     Wait for com.cybercabhunter.native to idle
+    t =    59.67s     Find the Target Application 'com.cybercabhunter.native'
+    t =    59.84s     Check for interrupting elements affecting "Cybercab Hunter" Application
+    t =    59.97s     Synthesize event
+    t =    60.54s     Wait for com.cybercabhunter.native to idle
+    t =    62.58s Tap "homeSimulation" Button
+    t =    62.58s     Wait for com.cybercabhunter.native to idle
+    t =    62.61s     Find the "homeSimulation" Button
+    t =    62.80s     Check for interrupting elements affecting "homeSimulation" Button
+    t =    62.95s     Synthesize event
+    t =    63.36s     Wait for com.cybercabhunter.native to idle
+    t =    65.58s Waiting 10.0s for "roiTitle" StaticText to exist
+    t =    66.61s     Checking `Expect predicate `existsNoRetry == 1` for object "roiTitle" StaticText`
+    t =    66.61s         Checking existence of `"roiTitle" StaticText`
+    t =    67.21s Tap Button (First Match)
+    t =    67.21s     Wait for com.cybercabhunter.native to idle
+    t =    67.21s     Find the Button (First Match)
+    t =    67.29s     Check for interrupting elements affecting "BackButton" Button
+    t =    67.44s     Synthesize event
+    t =    67.90s     Wait for com.cybercabhunter.native to idle
+    t =    69.16s Waiting 10.0s for "homeViewNews" Button to exist
+    t =    70.19s     Checking `Expect predicate `existsNoRetry == 1` for object "homeViewNews" Button`
+    t =    70.19s         Checking existence of `"homeViewNews" Button`
+    t =    70.31s Find the "homeViewNews" Button
+    t =    70.44s Swipe down Target Application 'com.cybercabhunter.native'
+    t =    70.44s     Wait for com.cybercabhunter.native to idle
+    t =    70.45s     Find the Target Application 'com.cybercabhunter.native'
+    t =    70.54s     Check for interrupting elements affecting "Cybercab Hunter" Application
+    t =    70.65s     Synthesize event
+    t =    71.15s     Wait for com.cybercabhunter.native to idle
+    t =    73.11s Terminate com.cybercabhunter.native:3212
+2026-12-05 20:37:38.882 xcodebuild[2782:30147] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-05 20:37:38.909 xcodebuild[2782:30147] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-05 20:37:38.939 xcodebuild[2782:30147] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =    75.20s Tear Down
+Test Case '-[CybercabHunterUITests.HomeLayoutUITests testHomePanelLinksDefaultText]' passed (75.543 seconds).
+Test Case '-[CybercabHunterUITests.HomeLayoutUITests testHomePanelLinksLargestText]' started.
+    t =     0.00s Start Test at 2026-12-05 20:37:41.234
+    t =     0.09s Set Up
+    t =     0.10s Open com.cybercabhunter.native
+    t =     0.10s     Launch com.cybercabhunter.native
+2026-12-05 20:37:41.350 xcodebuild[2782:30147] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-05 20:37:41.350 xcodebuild[2782:30147] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-05 20:37:41.460 xcodebuild[2782:30147] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     0.55s         Setting up automation session
+    t =     6.72s         Wait for com.cybercabhunter.native to idle
+    t =    11.45s Waiting 20.0s for "homeViewNews" Button to exist
+    t =    12.47s     Checking `Expect predicate `existsNoRetry == 1` for object "homeViewNews" Button`
+    t =    12.47s         Checking existence of `"homeViewNews" Button`
+    t =    12.93s Waiting 20.0s for StaticText (First Match) to exist
+    t =    13.96s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    13.96s         Checking existence of `StaticText (First Match)`
+    t =    14.05s         Capturing element debug description
+    t =    14.97s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    14.97s         Checking existence of `StaticText (First Match)`
+    t =    15.08s         Capturing element debug description
+    t =    15.99s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    15.99s         Checking existence of `StaticText (First Match)`
+    t =    16.08s         Capturing element debug description
+    t =    16.99s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    16.99s         Checking existence of `StaticText (First Match)`
+    t =    17.09s         Capturing element debug description
+    t =    18.01s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    18.01s         Checking existence of `StaticText (First Match)`
+    t =    18.10s         Capturing element debug description
+    t =    18.93s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    18.93s         Checking existence of `StaticText (First Match)`
+    t =    19.08s         Capturing element debug description
+    t =    19.99s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    19.99s         Checking existence of `StaticText (First Match)`
+    t =    20.07s         Capturing element debug description
+    t =    20.99s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    20.99s         Checking existence of `StaticText (First Match)`
+    t =    21.06s         Capturing element debug description
+    t =    21.98s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    21.98s         Checking existence of `StaticText (First Match)`
+    t =    22.05s         Capturing element debug description
+    t =    22.96s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    22.96s         Checking existence of `StaticText (First Match)`
+    t =    23.05s         Capturing element debug description
+    t =    23.96s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    23.96s         Checking existence of `StaticText (First Match)`
+    t =    24.09s         Capturing element debug description
+    t =    24.99s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    24.99s         Checking existence of `StaticText (First Match)`
+    t =    25.06s         Capturing element debug description
+    t =    25.97s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    25.97s         Checking existence of `StaticText (First Match)`
+    t =    26.04s         Capturing element debug description
+    t =    26.96s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    26.96s         Checking existence of `StaticText (First Match)`
+    t =    27.04s         Capturing element debug description
+    t =    27.96s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    27.96s         Checking existence of `StaticText (First Match)`
+    t =    28.03s         Capturing element debug description
+    t =    28.95s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    28.95s         Checking existence of `StaticText (First Match)`
+    t =    29.02s         Capturing element debug description
+    t =    29.94s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    29.94s         Checking existence of `StaticText (First Match)`
+    t =    30.00s         Capturing element debug description
+    t =    31.02s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    31.02s         Checking existence of `StaticText (First Match)`
+    t =    31.09s         Capturing element debug description
+    t =    32.01s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    32.01s         Checking existence of `StaticText (First Match)`
+    t =    32.12s         Capturing element debug description
+    t =    32.93s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    32.93s         Checking existence of `StaticText (First Match)`
+    t =    33.00s         Capturing element debug description
+    t =    33.00s     Checking existence of `StaticText (First Match)`
+    t =    33.05s Collecting debug information to assist test failure triage
+    t =    33.05s     Requesting snapshot of accessibility hierarchy for app with pid 3344
+/tmp/claude-501/s/701733402752/scratchpad/base/ios-native/CybercabHunterUITests/HomeLayoutUITests.swift:25: error: -[CybercabHunterUITests.HomeLayoutUITests testHomePanelLinksLargestText] : XCTAssertTrue failed
+    t =    33.80s Checking existence of `"homeHistory-fleet" Button`
+    t =    33.86s Checking existence of `"homeHistory-fares" Button`
+    t =    33.89s Checking existence of `"homeSimulation" Button`
+    t =    33.93s Find the StaticText (First Match)
+    t =    34.99s     Find the StaticText (First Match) (retry 1)
+    t =    36.04s     Find the StaticText (First Match) (retry 2)
+    t =    36.08s     Collecting debug information to assist test failure triage
+    t =    36.08s         Requesting snapshot of accessibility hierarchy for app with pid 3344
+    t =    36.13s     Requesting snapshot of accessibility hierarchy for app with pid 3344
+    t =    36.17s     Requesting snapshot of accessibility hierarchy for app with pid 3344
+/tmp/claude-501/s/701733402752/scratchpad/base/ios-native/CybercabHunterUITests/HomeLayoutUITests.swift:30: error: -[CybercabHunterUITests.HomeLayoutUITests testHomePanelLinksLargestText] : Failed to get matching snapshot: No matches found for first query match sequence: `Descendants matching type StaticText` -> `Elements matching predicate 'identifier BEGINSWITH "headline-"'`, given input App element pid: 3344
+Possibly caused by runtime issues:
+Automation type mismatch: computed Other from legacy attributes vs StaticText from modern attribute. Input attributes and values: {
+    "XC_kAXXCAttributeAutomationType" = 48;
+    "XC_kAXXCAttributeElementBaseType" = NSObject;
+    "XC_kAXXCAttributeElementType" = "SwiftUI.AccessibilityNode";
+    "XC_kAXXCAttributeTraits" = 8590000128;
+}
+See test report attachments for more detail.
+    t =    36.23s Tear Down
+Test Case '-[CybercabHunterUITests.HomeLayoutUITests testHomePanelLinksLargestText]' failed (36.588 seconds).
+Test Suite 'HomeLayoutUITests' failed at 2026-12-05 20:38:17.821.
+	 Executed 2 tests, with 2 failures (0 unexpected) in 112.131 (112.214) seconds
+Test Suite 'ZoneFramingUITests' started at 2026-12-05 20:38:17.825.
+Test Case '-[CybercabHunterUITests.ZoneFramingUITests testFirstOpenSwitchingReturningBackgroundAndRotation]' started.
+    t =     0.00s Start Test at 2026-12-05 20:38:17.826
+    t =     0.08s Set Up
+    t =     0.08s     Open com.cybercabhunter.native
+    t =     0.08s         Launch com.cybercabhunter.native
+    t =     0.08s             Terminate com.cybercabhunter.native:3344
+2026-12-05 20:38:18.037 xcodebuild[2782:30147] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-05 20:38:18.055 xcodebuild[2782:30147] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-05 20:38:18.072 xcodebuild[2782:30147] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-05 20:38:18.932 xcodebuild[2782:30147] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-05 20:38:18.932 xcodebuild[2782:30147] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-05 20:38:19.050 xcodebuild[2782:30147] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     1.72s             Setting up automation session
+    t =     6.51s             Wait for com.cybercabhunter.native to idle
+    t =    13.57s     Waiting 20.0s for "zonesCityPicker" Any to exist
+    t =    14.60s         Checking `Expect predicate `existsNoRetry == 1` for object "zonesCityPicker" Any`
+    t =    14.61s             Checking existence of `"zonesCityPicker" Any`
+    t =    15.10s     Checking existence of `"framingProbe" Any`
+    t =    15.14s     Find the "framingProbe" Any
+    t =    15.98s     Checking existence of `"framingProbe" Any`
+    t =    16.04s     Find the "framingProbe" Any
+    t =    16.09s     Checking existence of `"framingProbe" Any`
+    t =    16.13s     Find the "framingProbe" Any
+    t =    16.19s     Find the Window (First Match)
+    t =    16.24s     Find the "zonesCityPicker" Any
+    t =    16.28s     Find the "zoneDetailsButton" Any
+    t =    16.38s     Find the "replayButton" Any
+    t =    16.65s     Find the "mapSourceAll" Any
+    t =    16.95s     Find the "heatmapButton" Any
+    t =    17.21s     Find the "zoneSearchButton" Any
+    t =    17.50s     Find the "zoneMyLocationButton" Any
+    t =    17.88s     Find the "facilityFilterButton" Any
+FRAMING CCH iPhone-SE-3rd-generation | 1-first-open | austin | top 16.0 bottom 16.0 left 52.5 right 104.5 underButtons 0 | CLEAR
+    t =    18.12s     Find the Target Application 'com.cybercabhunter.native'
+    t =    18.36s     Tap "Dallas" Button
+    t =    18.36s         Wait for com.cybercabhunter.native to idle
+    t =    18.36s         Find the "Dallas" Button
+    t =    18.41s         Check for interrupting elements affecting "Dallas" Button
+    t =    18.55s         Synthesize event
+    t =    18.93s         Wait for com.cybercabhunter.native to idle
+    t =    18.97s     Checking existence of `"framingProbe" Any`
+    t =    19.04s     Find the "framingProbe" Any
+    t =    19.89s     Checking existence of `"framingProbe" Any`
+    t =    19.93s     Find the "framingProbe" Any
+    t =    19.96s     Checking existence of `"framingProbe" Any`
+    t =    20.01s     Find the "framingProbe" Any
+    t =    20.05s     Find the Window (First Match)
+    t =    20.05s     Find the "zonesCityPicker" Any
+    t =    20.10s     Find the "zoneDetailsButton" Any
+    t =    20.15s     Find the "replayButton" Any
+    t =    20.26s     Find the "mapSourceAll" Any
+    t =    20.39s     Find the "heatmapButton" Any
+    t =    20.49s     Find the "zoneSearchButton" Any
+    t =    20.58s     Find the "zoneMyLocationButton" Any
+    t =    20.67s     Find the "facilityFilterButton" Any
+FRAMING CCH iPhone-SE-3rd-generation | 2-austin-to-dallas | dallas | top 16.0 bottom 16.0 left 34.8 right 86.8 underButtons 0 | CLEAR
+    t =    20.81s     Find the Target Application 'com.cybercabhunter.native'
+    t =    20.92s     Tap "Austin" Button
+    t =    20.92s         Wait for com.cybercabhunter.native to idle
+    t =    20.92s         Find the "Austin" Button
+    t =    20.96s         Check for interrupting elements affecting "Austin" Button
+    t =    21.00s         Synthesize event
+    t =    21.29s         Wait for com.cybercabhunter.native to idle
+    t =    21.29s     Checking existence of `"framingProbe" Any`
+    t =    21.33s     Find the "framingProbe" Any
+    t =    22.17s     Checking existence of `"framingProbe" Any`
+    t =    22.22s     Find the "framingProbe" Any
+    t =    22.26s     Checking existence of `"framingProbe" Any`
+    t =    22.30s     Find the "framingProbe" Any
+    t =    22.34s     Find the Window (First Match)
+    t =    22.34s     Find the "zonesCityPicker" Any
+    t =    22.38s     Find the "zoneDetailsButton" Any
+    t =    22.42s     Find the "replayButton" Any
+    t =    22.50s     Find the "mapSourceAll" Any
+    t =    22.59s     Find the "heatmapButton" Any
+    t =    22.70s     Find the "zoneSearchButton" Any
+    t =    22.79s     Find the "zoneMyLocationButton" Any
+    t =    22.88s     Find the "facilityFilterButton" Any
+FRAMING CCH iPhone-SE-3rd-generation | 3-dallas-to-austin | austin | top 16.0 bottom 16.0 left 52.5 right 104.5 underButtons 0 | CLEAR
+    t =    22.97s     Find the Target Application 'com.cybercabhunter.native'
+    t =    23.09s     Tap "Dallas" Button
+    t =    23.09s         Wait for com.cybercabhunter.native to idle
+    t =    23.10s         Find the "Dallas" Button
+    t =    23.15s         Check for interrupting elements affecting "Dallas" Button
+    t =    23.34s         Synthesize event
+    t =    23.65s         Wait for com.cybercabhunter.native to idle
+    t =    23.66s     Checking existence of `"framingProbe" Any`
+    t =    23.70s     Find the "framingProbe" Any
+    t =    24.55s     Checking existence of `"framingProbe" Any`
+    t =    24.59s     Find the "framingProbe" Any
+    t =    24.62s     Checking existence of `"framingProbe" Any`
+    t =    24.65s     Find the "framingProbe" Any
+    t =    24.69s     Find the Window (First Match)
+    t =    24.69s     Find the "zonesCityPicker" Any
+    t =    24.73s     Find the "zoneDetailsButton" Any
+    t =    24.77s     Find the "replayButton" Any
+    t =    24.87s     Find the "mapSourceAll" Any
+    t =    25.00s     Find the "heatmapButton" Any
+    t =    25.10s     Find the "zoneSearchButton" Any
+    t =    25.19s     Find the "zoneMyLocationButton" Any
+    t =    25.27s     Find the "facilityFilterButton" Any
+FRAMING CCH iPhone-SE-3rd-generation | 4-dallas-again | dallas | top 16.0 bottom 16.0 left 34.8 right 86.8 underButtons 0 | CLEAR
+    t =    25.36s     Find the Target Application 'com.cybercabhunter.native'
+    t =    25.45s     Checking existence of `"Home" Button`
+    t =    25.48s     Tap "Home" Button
+    t =    25.48s         Wait for com.cybercabhunter.native to idle
+    t =    25.48s         Find the "Home" Button
+    t =    25.51s         Check for interrupting elements affecting "Home" Button
+    t =    25.54s         Synthesize event
+    t =    25.88s         Wait for com.cybercabhunter.native to idle
+    t =    29.66s     Checking existence of `"Zones" Button`
+    t =    29.85s     Tap "Zones" Button
+    t =    29.85s         Wait for com.cybercabhunter.native to idle
+    t =    29.85s         Find the "Zones" Button
+    t =    29.90s         Check for interrupting elements affecting "Zones" Button
+    t =    29.95s         Synthesize event
+    t =    30.25s         Wait for com.cybercabhunter.native to idle
+    t =    32.07s     Checking existence of `"framingProbe" Any`
+    t =    32.11s     Find the "framingProbe" Any
+    t =    32.96s     Checking existence of `"framingProbe" Any`
+    t =    33.03s     Find the "framingProbe" Any
+    t =    33.08s     Checking existence of `"framingProbe" Any`
+    t =    33.12s     Find the "framingProbe" Any
+    t =    33.16s     Find the Window (First Match)
+    t =    33.17s     Find the "zonesCityPicker" Any
+    t =    33.21s     Find the "zoneDetailsButton" Any
+    t =    33.24s     Find the "replayButton" Any
+    t =    33.33s     Find the "mapSourceAll" Any
+    t =    33.42s     Find the "heatmapButton" Any
+    t =    33.51s     Find the "zoneSearchButton" Any
+    t =    33.59s     Find the "zoneMyLocationButton" Any
+    t =    33.68s     Find the "facilityFilterButton" Any
+FRAMING CCH iPhone-SE-3rd-generation | 5-returning-to-zones | dallas | top 16.0 bottom 16.0 left 34.8 right 86.8 underButtons 0 | CLEAR
+    t =    33.76s     Find the Target Application 'com.cybercabhunter.native'
+    t =    34.03s     Pressing Home button
+    t =    36.52s     Open com.cybercabhunter.native
+    t =    36.52s         Activate com.cybercabhunter.native
+    t =    36.60s             Wait for com.cybercabhunter.native to idle
+    t =    36.60s     Waiting 10.0s for "zonesCityPicker" Any to exist
+    t =    37.63s         Checking `Expect predicate `existsNoRetry == 1` for object "zonesCityPicker" Any`
+    t =    37.64s             Checking existence of `"zonesCityPicker" Any`
+    t =    37.73s     Checking existence of `"framingProbe" Any`
+    t =    37.80s     Find the "framingProbe" Any
+    t =    38.64s     Checking existence of `"framingProbe" Any`
+    t =    38.68s     Find the "framingProbe" Any
+    t =    38.72s     Checking existence of `"framingProbe" Any`
+    t =    38.75s     Find the "framingProbe" Any
+    t =    38.79s     Find the Window (First Match)
+    t =    38.79s     Find the "zonesCityPicker" Any
+    t =    38.83s     Find the "zoneDetailsButton" Any
+    t =    38.87s     Find the "replayButton" Any
+    t =    39.00s     Find the "mapSourceAll" Any
+    t =    39.11s     Find the "heatmapButton" Any
+    t =    39.23s     Find the "zoneSearchButton" Any
+    t =    39.34s     Find the "zoneMyLocationButton" Any
+    t =    39.44s     Find the "facilityFilterButton" Any
+FRAMING CCH iPhone-SE-3rd-generation | 6-back-from-background | dallas | top 16.0 bottom 16.0 left 34.8 right 86.8 underButtons 0 | CLEAR
+    t =    39.55s     Find the Target Application 'com.cybercabhunter.native'
+    t =    39.65s     Setting device orientation to Landscape Left
+    t =    39.67s         Device orientation changed to Landscape Left
+    t =    39.75s         Wait for com.cybercabhunter.native to idle
+    t =    41.76s     Setting device orientation to Portrait
+    t =    41.76s         Device orientation changed to Portrait
+    t =    41.77s         Wait for com.cybercabhunter.native to idle
+    t =    43.82s     Checking existence of `"framingProbe" Any`
+    t =    44.06s     Find the "framingProbe" Any
+    t =    44.90s     Checking existence of `"framingProbe" Any`
+    t =    44.94s     Find the "framingProbe" Any
+    t =    44.97s     Checking existence of `"framingProbe" Any`
+    t =    45.00s     Find the "framingProbe" Any
+    t =    45.03s     Find the Window (First Match)
+    t =    45.04s     Find the "zonesCityPicker" Any
+    t =    45.09s     Find the "zoneDetailsButton" Any
+    t =    45.14s     Find the "replayButton" Any
+    t =    45.24s     Find the "mapSourceAll" Any
+    t =    45.32s     Find the "heatmapButton" Any
+    t =    45.41s     Find the "zoneSearchButton" Any
+    t =    45.54s     Find the "zoneMyLocationButton" Any
+    t =    45.64s     Find the "facilityFilterButton" Any
+FRAMING CCH iPhone-SE-3rd-generation | 7-after-rotation | dallas | top 16.0 bottom 16.0 left 34.8 right 86.8 underButtons 0 | CLEAR
+    t =    45.74s     Find the Target Application 'com.cybercabhunter.native'
+    t =    45.84s     Tap "Austin" Button
+    t =    45.84s         Wait for com.cybercabhunter.native to idle
+    t =    45.85s         Find the "Austin" Button
+    t =    45.89s         Check for interrupting elements affecting "Austin" Button
+    t =    45.93s         Synthesize event
+    t =    46.36s         Wait for com.cybercabhunter.native to idle
+    t =    46.40s     Checking existence of `"framingProbe" Any`
+    t =    46.50s     Find the "framingProbe" Any
+    t =    47.40s     Checking existence of `"framingProbe" Any`
+    t =    47.45s     Find the "framingProbe" Any
+    t =    47.53s     Checking existence of `"framingProbe" Any`
+    t =    47.58s     Find the "framingProbe" Any
+    t =    47.61s     Find the Window (First Match)
+    t =    47.62s     Find the "zonesCityPicker" Any
+    t =    47.67s     Find the "zoneDetailsButton" Any
+    t =    47.71s     Find the "replayButton" Any
+    t =    47.79s     Find the "mapSourceAll" Any
+    t =    47.92s     Find the "heatmapButton" Any
+    t =    48.01s     Find the "zoneSearchButton" Any
+    t =    48.10s     Find the "zoneMyLocationButton" Any
+    t =    48.20s     Find the "facilityFilterButton" Any
+FRAMING CCH iPhone-SE-3rd-generation | 8-austin-after-rotation | austin | top 16.0 bottom 16.0 left 52.5 right 104.5 underButtons 0 | CLEAR
+    t =    48.29s     Find the Target Application 'com.cybercabhunter.native'
+    t =    48.45s Tear Down
+Test Case '-[CybercabHunterUITests.ZoneFramingUITests testFirstOpenSwitchingReturningBackgroundAndRotation]' passed (48.893 seconds).
+Test Case '-[CybercabHunterUITests.ZoneFramingUITests testLargestTextSizes]' started.
+    t =     0.00s Start Test at 2026-12-05 20:39:06.724
+    t =     0.11s Set Up
+    t =     0.11s     Open com.cybercabhunter.native
+    t =     0.11s         Launch com.cybercabhunter.native
+    t =     0.11s             Terminate com.cybercabhunter.native:3394
+2026-12-05 20:39:06.942 xcodebuild[2782:30147] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-05 20:39:06.958 xcodebuild[2782:30147] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-05 20:39:06.977 xcodebuild[2782:30147] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-05 20:39:07.948 xcodebuild[2782:30147] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-05 20:39:07.949 xcodebuild[2782:30147] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-05 20:39:08.050 xcodebuild[2782:30147] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     1.65s             Setting up automation session
+    t =     7.90s             Wait for com.cybercabhunter.native to idle
+    t =    14.76s     Waiting 20.0s for "zonesCityPicker" Any to exist
+    t =    15.77s         Checking `Expect predicate `existsNoRetry == 1` for object "zonesCityPicker" Any`
+    t =    15.79s             Checking existence of `"zonesCityPicker" Any`
+    t =    16.48s     Checking existence of `"framingProbe" Any`
+    t =    16.54s     Find the "framingProbe" Any
+    t =    17.39s     Checking existence of `"framingProbe" Any`
+    t =    17.54s     Find the "framingProbe" Any
+    t =    17.58s     Checking existence of `"framingProbe" Any`
+    t =    17.63s     Find the "framingProbe" Any
+    t =    17.68s     Find the Window (First Match)
+    t =    17.73s     Find the "zonesCityPicker" Any
+    t =    17.78s     Find the "zoneDetailsButton" Any
+    t =    17.85s     Find the "replayButton" Any
+    t =    17.96s     Find the "mapSourceAll" Any
+    t =    18.07s     Find the "heatmapButton" Any
+    t =    18.16s     Find the "zoneSearchButton" Any
+    t =    18.34s     Find the "zoneMyLocationButton" Any
+    t =    18.46s     Find the "facilityFilterButton" Any
+FRAMING CCH iPhone-SE-3rd-generation | 13-largest-text | austin | top 16.0 bottom 16.0 left 52.5 right 104.5 underButtons 0 | CLEAR
+    t =    18.55s     Find the Target Application 'com.cybercabhunter.native'
+    t =    18.77s     Tap "Dallas" Button
+    t =    18.77s         Wait for com.cybercabhunter.native to idle
+    t =    18.77s         Find the "Dallas" Button
+    t =    18.84s         Check for interrupting elements affecting "Dallas" Button
+    t =    19.03s         Synthesize event
+    t =    19.49s         Wait for com.cybercabhunter.native to idle
+    t =    19.71s     Checking existence of `"framingProbe" Any`
+    t =    20.00s     Find the "framingProbe" Any
+    t =    20.92s     Checking existence of `"framingProbe" Any`
+    t =    21.11s     Find the "framingProbe" Any
+    t =    21.21s     Checking existence of `"framingProbe" Any`
+    t =    21.48s     Find the "framingProbe" Any
+    t =    21.52s     Find the Window (First Match)
+    t =    21.52s     Find the "zonesCityPicker" Any
+    t =    21.56s     Find the "zoneDetailsButton" Any
+    t =    21.66s     Find the "replayButton" Any
+    t =    21.79s     Find the "mapSourceAll" Any
+    t =    21.89s     Find the "heatmapButton" Any
+    t =    22.02s     Find the "zoneSearchButton" Any
+    t =    22.13s     Find the "zoneMyLocationButton" Any
+    t =    22.23s     Find the "facilityFilterButton" Any
+FRAMING CCH iPhone-SE-3rd-generation | 14-largest-text | dallas | top 16.0 bottom 16.0 left 34.8 right 86.8 underButtons 0 | CLEAR
+    t =    22.36s     Find the Target Application 'com.cybercabhunter.native'
+    t =    22.67s Tear Down
+Test Case '-[CybercabHunterUITests.ZoneFramingUITests testLargestTextSizes]' passed (23.008 seconds).
+Test Case '-[CybercabHunterUITests.ZoneFramingUITests testManualPanIsKeptAndASwitchReframes]' started.
+    t =     0.01s Start Test at 2026-12-05 20:39:29.736
+    t =     0.09s Set Up
+    t =     0.09s     Open com.cybercabhunter.native
+    t =     0.09s         Launch com.cybercabhunter.native
+    t =     0.09s             Terminate com.cybercabhunter.native:3456
+2026-12-05 20:39:29.899 xcodebuild[2782:30147] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-05 20:39:29.913 xcodebuild[2782:30147] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-05 20:39:29.923 xcodebuild[2782:30147] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-05 20:39:31.930 xcodebuild[2782:30147] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-05 20:39:31.931 xcodebuild[2782:30147] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-05 20:39:32.043 xcodebuild[2782:30147] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     3.64s             Setting up automation session
+    t =     9.69s             Wait for com.cybercabhunter.native to idle
+    t =    15.84s     Waiting 20.0s for "zonesCityPicker" Any to exist
+    t =    16.84s         Checking `Expect predicate `existsNoRetry == 1` for object "zonesCityPicker" Any`
+    t =    16.85s             Checking existence of `"zonesCityPicker" Any`
+    t =    17.14s     Checking existence of `"framingProbe" Any`
+    t =    17.17s     Find the "framingProbe" Any
+    t =    18.01s     Checking existence of `"framingProbe" Any`
+    t =    18.05s     Find the "framingProbe" Any
+    t =    18.89s     Checking existence of `"framingProbe" Any`
+    t =    18.94s     Find the "framingProbe" Any
+    t =    19.78s     Checking existence of `"framingProbe" Any`
+    t =    19.82s     Find the "framingProbe" Any
+    t =    20.65s     Checking existence of `"framingProbe" Any`
+    t =    20.72s     Find the "framingProbe" Any
+    t =    21.55s     Checking existence of `"framingProbe" Any`
+    t =    21.59s     Find the "framingProbe" Any
+    t =    22.42s     Checking existence of `"framingProbe" Any`
+    t =    22.49s     Find the "framingProbe" Any
+    t =    23.34s     Checking existence of `"framingProbe" Any`
+    t =    23.50s     Find the "framingProbe" Any
+    t =    24.35s     Checking existence of `"framingProbe" Any`
+    t =    24.41s     Find the "framingProbe" Any
+    t =    25.24s     Checking existence of `"framingProbe" Any`
+    t =    25.30s     Find the "framingProbe" Any
+    t =    26.14s     Checking existence of `"framingProbe" Any`
+    t =    26.18s     Find the "framingProbe" Any
+    t =    27.02s     Checking existence of `"framingProbe" Any`
+    t =    27.08s     Find the "framingProbe" Any
+    t =    27.90s     Checking existence of `"framingProbe" Any`
+    t =    27.95s     Find the "framingProbe" Any
+    t =    28.78s     Checking existence of `"framingProbe" Any`
+    t =    28.89s     Find the "framingProbe" Any
+    t =    29.73s     Checking existence of `"framingProbe" Any`
+    t =    29.76s     Find the "framingProbe" Any
+    t =    30.60s     Checking existence of `"framingProbe" Any`
+    t =    30.71s     Find the "framingProbe" Any
+    t =    31.53s     Checking existence of `"framingProbe" Any`
+    t =    31.60s     Find the "framingProbe" Any
+/tmp/claude-501/s/701733402752/scratchpad/base/ios-native/CybercabHunterUITests/ZoneFramingUITests.swift:136: error: -[CybercabHunterUITests.ZoneFramingUITests testManualPanIsKeptAndASwitchReframes] : failed - no settled framing for austin
+    t =    33.46s     Checking existence of `"framingProbe" Any`
+    t =    33.53s     Find the "framingProbe" Any
+    t =    33.58s     Find the Window (First Match)
+    t =    33.67s     Find the "zonesCityPicker" Any
+    t =    33.71s     Find the "zoneDetailsButton" Any
+    t =    33.74s     Find the "replayButton" Any
+    t =    33.87s     Find the "mapSourceAll" Any
+    t =    33.97s     Find the "heatmapButton" Any
+    t =    34.08s     Find the "zoneSearchButton" Any
+    t =    34.18s     Find the "zoneMyLocationButton" Any
+    t =    34.28s     Find the "facilityFilterButton" Any
+FRAMING CCH iPhone-SE-3rd-generation | 9-before-pan | austin | top 16.0 bottom 16.0 left 34.8 right 86.8 underButtons 0 | CLEAR
+    t =    34.38s     Find the Target Application 'com.cybercabhunter.native'
+    t =    34.65s     Press "zonesMap" Any[0.50, 0.55] for 0.1 seconds, then drag to "zonesMap" Any[0.20, 0.35] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    34.65s         Wait for com.cybercabhunter.native to idle
+    t =    34.66s         Find the "zonesMap" Any
+    t =    34.70s         Check for interrupting elements affecting "zonesMap" Other
+    t =    34.92s         Synthesize event
+    t =    34.92s             Find the "zonesMap" Other
+    t =    34.95s             Find the "zonesMap" Other
+    t =    34.98s             Find the "zonesMap" Other
+    t =    35.00s             Find the "zonesMap" Other
+    t =    35.03s             Find the "zonesMap" Other
+    t =    35.83s         Wait for com.cybercabhunter.native to idle
+    t =    35.97s     Checking existence of `"framingProbe" Any`
+    t =    36.57s     Find the "framingProbe" Any
+    t =    37.50s     Checking existence of `"framingProbe" Any`
+    t =    38.05s     Find the "framingProbe" Any
+    t =    38.93s     Checking existence of `"framingProbe" Any`
+    t =    38.98s     Find the "framingProbe" Any
+    t =    39.84s     Checking existence of `"framingProbe" Any`
+    t =    39.87s     Find the "framingProbe" Any
+    t =    40.71s     Checking existence of `"framingProbe" Any`
+    t =    40.77s     Find the "framingProbe" Any
+    t =    41.64s     Checking existence of `"framingProbe" Any`
+    t =    41.69s     Find the "framingProbe" Any
+    t =    42.53s     Checking existence of `"framingProbe" Any`
+    t =    42.59s     Find the "framingProbe" Any
+    t =    43.42s     Checking existence of `"framingProbe" Any`
+    t =    43.45s     Find the "framingProbe" Any
+    t =    44.29s     Checking existence of `"framingProbe" Any`
+    t =    44.34s     Find the "framingProbe" Any
+    t =    45.18s     Checking existence of `"framingProbe" Any`
+    t =    45.38s     Find the "framingProbe" Any
+    t =    46.21s     Checking existence of `"framingProbe" Any`
+    t =    46.25s     Find the "framingProbe" Any
+    t =    47.08s     Checking existence of `"framingProbe" Any`
+    t =    47.12s     Find the "framingProbe" Any
+    t =    47.96s     Checking existence of `"framingProbe" Any`
+    t =    48.08s     Find the "framingProbe" Any
+    t =    48.91s     Checking existence of `"framingProbe" Any`
+    t =    48.99s     Find the "framingProbe" Any
+    t =    49.82s     Checking existence of `"framingProbe" Any`
+    t =    49.97s     Find the "framingProbe" Any
+    t =    50.80s     Checking existence of `"framingProbe" Any`
+    t =    50.84s     Find the "framingProbe" Any
+/tmp/claude-501/s/701733402752/scratchpad/base/ios-native/CybercabHunterUITests/ZoneFramingUITests.swift:139: error: -[CybercabHunterUITests.ZoneFramingUITests testManualPanIsKeptAndASwitchReframes] : failed - no settled framing for austin
+    t =    51.78s     Checking existence of `"framingProbe" Any`
+    t =    51.85s     Find the "framingProbe" Any
+/tmp/claude-501/s/701733402752/scratchpad/base/ios-native/CybercabHunterUITests/ZoneFramingUITests.swift:140: error: -[CybercabHunterUITests.ZoneFramingUITests testManualPanIsKeptAndASwitchReframes] : XCTAssertEqual failed: ("Optional(false)") is not equal to ("Optional(true)") - the drag counts as the rider's own view
+    t =    51.92s     Pressing Home button
+    t =    54.45s     Open com.cybercabhunter.native
+    t =    54.46s         Activate com.cybercabhunter.native
+    t =    55.11s             Wait for com.cybercabhunter.native to idle
+    t =    56.00s     Checking existence of `"Home" Button`
+    t =    56.08s     Tap "Home" Button
+    t =    56.08s         Wait for com.cybercabhunter.native to idle
+    t =    56.09s         Find the "Home" Button
+    t =    56.13s         Check for interrupting elements affecting "Home" Button
+    t =    56.23s         Open com.cybercabhunter.native
+    t =    56.23s             Activate com.cybercabhunter.native
+    t =    56.37s                 Wait for com.cybercabhunter.native to idle
+    t =    56.37s         Synthesize event
+    t =    56.78s         Wait for com.cybercabhunter.native to idle
+    t =    59.82s     Checking existence of `"Zones" Button`
+    t =    59.96s     Tap "Zones" Button
+    t =    59.96s         Wait for com.cybercabhunter.native to idle
+    t =    59.96s         Find the "Zones" Button
+    t =    60.02s         Check for interrupting elements affecting "Zones" Button
+    t =    60.08s         Synthesize event
+    t =    60.38s         Wait for com.cybercabhunter.native to idle
+    t =    62.33s     Checking existence of `"framingProbe" Any`
+    t =    62.53s     Find the "framingProbe" Any
+    t =    63.36s     Checking existence of `"framingProbe" Any`
+    t =    63.41s     Find the "framingProbe" Any
+    t =    64.23s     Checking existence of `"framingProbe" Any`
+    t =    64.28s     Find the "framingProbe" Any
+    t =    65.12s     Checking existence of `"framingProbe" Any`
+    t =    65.18s     Find the "framingProbe" Any
+    t =    66.01s     Checking existence of `"framingProbe" Any`
+    t =    66.05s     Find the "framingProbe" Any
+    t =    66.88s     Checking existence of `"framingProbe" Any`
+    t =    66.91s     Find the "framingProbe" Any
+    t =    67.75s     Checking existence of `"framingProbe" Any`
+    t =    67.79s     Find the "framingProbe" Any
+    t =    68.67s     Checking existence of `"framingProbe" Any`
+    t =    68.73s     Find the "framingProbe" Any
+    t =    69.64s     Checking existence of `"framingProbe" Any`
+    t =    69.85s     Find the "framingProbe" Any
+    t =    70.69s     Checking existence of `"framingProbe" Any`
+    t =    70.75s     Find the "framingProbe" Any
+    t =    71.59s     Checking existence of `"framingProbe" Any`
+    t =    71.65s     Find the "framingProbe" Any
+    t =    72.49s     Checking existence of `"framingProbe" Any`
+    t =    72.53s     Find the "framingProbe" Any
+    t =    73.36s     Checking existence of `"framingProbe" Any`
+    t =    73.40s     Find the "framingProbe" Any
+    t =    74.24s     Checking existence of `"framingProbe" Any`
+    t =    74.27s     Find the "framingProbe" Any
+    t =    75.13s     Checking existence of `"framingProbe" Any`
+    t =    75.15s     Find the "framingProbe" Any
+    t =    75.99s     Checking existence of `"framingProbe" Any`
+    t =    76.02s     Find the "framingProbe" Any
+    t =    76.86s     Checking existence of `"framingProbe" Any`
+    t =    76.97s     Find the "framingProbe" Any
+/tmp/claude-501/s/701733402752/scratchpad/base/ios-native/CybercabHunterUITests/ZoneFramingUITests.swift:144: error: -[CybercabHunterUITests.ZoneFramingUITests testManualPanIsKeptAndASwitchReframes] : failed - no settled framing for austin
+    t =    77.89s     Checking existence of `"framingProbe" Any`
+    t =    77.91s     Find the "framingProbe" Any
+FRAMING CCH iPhone-SE-3rd-generation | 10-pan-kept | austin | first vertex moved 0.0 pt after background and tab switch
+    t =    77.95s     Tap "Dallas" Button
+    t =    77.95s         Wait for com.cybercabhunter.native to idle
+    t =    77.95s         Find the "Dallas" Button
+    t =    77.99s         Check for interrupting elements affecting "Dallas" Button
+    t =    78.06s         Synthesize event
+    t =    78.39s         Wait for com.cybercabhunter.native to idle
+    t =    78.40s     Checking existence of `"framingProbe" Any`
+    t =    78.43s     Find the "framingProbe" Any
+    t =    79.27s     Checking existence of `"framingProbe" Any`
+    t =    79.35s     Find the "framingProbe" Any
+    t =    79.39s     Checking existence of `"framingProbe" Any`
+    t =    79.46s     Find the "framingProbe" Any
+    t =    79.51s     Find the Window (First Match)
+    t =    79.53s     Find the "zonesCityPicker" Any
+    t =    79.59s     Find the "zoneDetailsButton" Any
+    t =    79.64s     Find the "replayButton" Any
+    t =    79.74s     Find the "mapSourceAll" Any
+    t =    79.84s     Find the "heatmapButton" Any
+    t =    79.93s     Find the "zoneSearchButton" Any
+    t =    80.02s     Find the "zoneMyLocationButton" Any
+    t =    80.10s     Find the "facilityFilterButton" Any
+FRAMING CCH iPhone-SE-3rd-generation | 11-switch-after-pan | dallas | top -93.7 bottom 125.7 left -58.4 right 179.9 underButtons 0 | CLIPPED
+    t =    80.19s     Find the Target Application 'com.cybercabhunter.native'
+/tmp/claude-501/s/701733402752/scratchpad/base/ios-native/CybercabHunterUITests/ZoneFramingUITests.swift:150: error: -[CybercabHunterUITests.ZoneFramingUITests testManualPanIsKeptAndASwitchReframes] : XCTAssertTrue failed - CCH iPhone-SE-3rd-generation | 11-switch-after-pan | dallas | top -93.7 bottom 125.7 left -58.4 right 179.9 underButtons 0 | CLIPPED
+    t =    80.39s     Tap "Austin" Button
+    t =    80.39s         Wait for com.cybercabhunter.native to idle
+    t =    80.39s         Find the "Austin" Button
+    t =    80.43s         Check for interrupting elements affecting "Austin" Button
+    t =    80.47s         Synthesize event
+    t =    80.76s         Wait for com.cybercabhunter.native to idle
+    t =    81.19s     Checking existence of `"framingProbe" Any`
+    t =    81.47s     Find the "framingProbe" Any
+    t =    82.36s     Checking existence of `"framingProbe" Any`
+    t =    82.45s     Find the "framingProbe" Any
+    t =    82.49s     Checking existence of `"framingProbe" Any`
+    t =    82.52s     Find the "framingProbe" Any
+    t =    82.55s     Find the Window (First Match)
+    t =    82.56s     Find the "zonesCityPicker" Any
+    t =    82.59s     Find the "zoneDetailsButton" Any
+    t =    82.62s     Find the "replayButton" Any
+    t =    82.70s     Find the "mapSourceAll" Any
+    t =    82.80s     Find the "heatmapButton" Any
+    t =    82.91s     Find the "zoneSearchButton" Any
+    t =    83.01s     Find the "zoneMyLocationButton" Any
+    t =    83.13s     Find the "facilityFilterButton" Any
+FRAMING CCH iPhone-SE-3rd-generation | 12-back-to-austin-after-pan | austin | top 16.0 bottom 16.0 left 52.5 right 104.5 underButtons 0 | CLEAR
+    t =    83.24s     Find the Target Application 'com.cybercabhunter.native'
+    t =    83.38s Tear Down
+Test Case '-[CybercabHunterUITests.ZoneFramingUITests testManualPanIsKeptAndASwitchReframes]' failed (83.886 seconds).
+Test Suite 'ZoneFramingUITests' failed at 2026-12-05 20:40:53.618.
+	 Executed 3 tests, with 5 failures (0 unexpected) in 155.787 (155.793) seconds
+Test Suite 'CybercabHunterUITests.xctest' failed at 2026-12-05 20:40:53.622.
+	 Executed 5 tests, with 7 failures (0 unexpected) in 267.918 (268.015) seconds
+Test Suite 'Selected tests' failed at 2026-12-05 20:40:53.623.
+	 Executed 5 tests, with 7 failures (0 unexpected) in 267.918 (268.018) seconds
+2026-12-05 20:40:53.855 xcodebuild[2782:30147] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-05 20:40:53.878 xcodebuild[2782:30147] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-05 20:40:53.900 xcodebuild[2782:30147] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-05 20:40:53.938 xcodebuild[2782:30147] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-05 20:40:53.939 xcodebuild[2782:30147] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-05 20:40:53.947 xcodebuild[2782:30147] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+20:41:11 STOP: resources low (memory free 31%, disk 1 GB)
+2026-12-05 20:41:12.332 xcodebuild[2782:30147] [MT] IDETestOperationsObserverDebug: 423.132 elapsed -- Testing started completed.
+2026-12-05 20:41:12.332 xcodebuild[2782:30147] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-05 20:41:12.332 xcodebuild[2782:30147] [MT] IDETestOperationsObserverDebug: 423.133 sec, +423.133 sec -- end
+
+Test session results, code coverage, and logs:
+	/tmp/claude-501/s/701733402752/scratchpad/dd-before/Logs/Test/Test-CybercabHunter-2026.12.05_20-34-09--0600.xcresult
+
+Failing tests:
+	HomeLayoutUITests.testHomePanelLinksLargestText()
+	HomeLayoutUITests.testHomePanelLinksLargestText()
+	ZoneFramingUITests.testManualPanIsKeptAndASwitchReframes()
+	ZoneFramingUITests.testManualPanIsKeptAndASwitchReframes()
+	ZoneFramingUITests.testManualPanIsKeptAndASwitchReframes()
+	ZoneFramingUITests.testManualPanIsKeptAndASwitchReframes()
+	ZoneFramingUITests.testManualPanIsKeptAndASwitchReframes()
+
+** TEST EXECUTE FAILED **
+
+Testing started

@@ -1,0 +1,2 @@
+CCH iPhone-SE-3rd-generation | default-text | gap 375.0 | statsTop 909.5 | screen 667 | fleet 128x44@32,732 | fares 122x44@168,732 | simulation 149x44@32,784 | referral@490
+CCH iPhone-SE-3rd-generation | largest-text | gap 698.0 | statsTop 1487.0 | screen 667 | fleet 311x46@32,1236 | fares 311x46@32,1290 | simulation 311x46@32,1344 | referral@744

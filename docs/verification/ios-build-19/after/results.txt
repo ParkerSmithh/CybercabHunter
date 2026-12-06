@@ -1,0 +1,17 @@
+CCH iPhone-SE-3rd-generation | 1-first-open | austin | top 16.0 bottom 16.0 left 52.5 right 104.5 underButtons 0 | CLEAR
+CCH iPhone-SE-3rd-generation | 2-austin-to-dallas | dallas | top 16.0 bottom 16.0 left 34.8 right 86.8 underButtons 0 | CLEAR
+CCH iPhone-SE-3rd-generation | 3-dallas-to-austin | austin | top 16.0 bottom 16.0 left 52.5 right 104.5 underButtons 0 | CLEAR
+CCH iPhone-SE-3rd-generation | 4-dallas-again | dallas | top 16.0 bottom 16.0 left 34.8 right 86.8 underButtons 0 | CLEAR
+CCH iPhone-SE-3rd-generation | 5-returning-to-zones | dallas | top 16.0 bottom 16.0 left 34.8 right 86.8 underButtons 0 | CLEAR
+CCH iPhone-SE-3rd-generation | 6-back-from-background | dallas | top 16.0 bottom 16.0 left 34.8 right 86.8 underButtons 0 | CLEAR
+CCH iPhone-SE-3rd-generation | 7-after-rotation | dallas | top 16.0 bottom 16.0 left 34.8 right 86.8 underButtons 0 | CLEAR
+CCH iPhone-SE-3rd-generation | 8-austin-after-rotation | austin | top 16.0 bottom 16.0 left 52.5 right 104.5 underButtons 0 | CLEAR
+CCH iPhone-SE-3rd-generation | 13-largest-text | austin | top 16.0 bottom 16.0 left 52.5 right 104.5 underButtons 0 | CLEAR
+CCH iPhone-SE-3rd-generation | 14-largest-text | dallas | top 16.0 bottom 16.0 left 34.8 right 86.8 underButtons 0 | CLEAR
+CCH iPhone-SE-3rd-generation | 9-before-pan | austin | top 16.0 bottom 16.0 left 34.8 right 86.8 underButtons 0 | CLEAR
+CCH iPhone-SE-3rd-generation | 9b-pan | austin | first vertex moved 123.1 pt by the drag
+CCH iPhone-SE-3rd-generation | 10-pan-kept | austin | first vertex moved 0.0 pt after background and tab switch
+CCH iPhone-SE-3rd-generation | 11-switch-after-pan | dallas | top -74.0 bottom 106.0 left -49.2 right 170.8 underButtons 0 | CLIPPED
+CCH iPhone-SE-3rd-generation | 12-back-to-austin-after-pan | austin | top 16.0 bottom 16.0 left 52.5 right 104.5 underButtons 0 | CLEAR
+CCH iPhone-SE-3rd-generation | default-text | gap 375.0 | statsTop 909.5 | screen 667 | fleet 128x44@32,732 | fares 122x44@168,732 | simulation 149x44@32,784 | referral@490
+CCH iPhone-SE-3rd-generation | largest-text | gap 698.0 | statsTop 1487.0 | screen 667 | fleet 311x46@32,1236 | fares 311x46@32,1290 | simulation 311x46@32,1344 | referral@744

@@ -1,0 +1,7 @@
+-[CybercabHunterUITests.HomeLayoutUITests testHomePanelLinksLargestText] : XCTAssertTrue failed
+-[CybercabHunterUITests.HomeLayoutUITests testHomePanelLinksLargestText] : Failed to get matching snapshot: No matches found for first query match sequence: `Descendants matching type StaticText` -> `Elements matching pr
+-[CybercabHunterUITests.ZoneFramingUITests testManualPanIsKeptAndASwitchReframes] : failed - no settled framing for austin
+-[CybercabHunterUITests.ZoneFramingUITests testManualPanIsKeptAndASwitchReframes] : failed - no settled framing for austin
+-[CybercabHunterUITests.ZoneFramingUITests testManualPanIsKeptAndASwitchReframes] : XCTAssertEqual failed: ("Optional(false)") is not equal to ("Optional(true)") - the drag counts as the rider's own view
+-[CybercabHunterUITests.ZoneFramingUITests testManualPanIsKeptAndASwitchReframes] : failed - no settled framing for austin
+-[CybercabHunterUITests.ZoneFramingUITests testManualPanIsKeptAndASwitchReframes] : XCTAssertTrue failed - CCH iPhone-SE-3rd-generation | 11-switch-after-pan | dallas | top -93.7 bottom 125.7 left -58.4 right 179.9 under
