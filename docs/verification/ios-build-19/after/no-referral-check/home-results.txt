@@ -1,0 +1,1 @@
+CCH UI iPhone 16 Pro | default-text | gap 322.7 | statsTop 881.0 | screen 874 | fleet 128x44@32,756 | fares 122x44@168,756 | explore 73x44@175,513

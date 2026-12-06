@@ -1,0 +1,17 @@
+CCH UI iPhone 16 Pro | 1-first-open | austin | top 27.5 bottom 27.5 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 2-austin-to-dallas | dallas | top 59.0 bottom 59.0 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 3-dallas-to-austin | austin | top 27.5 bottom 27.5 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 4-dallas-again | dallas | top 59.0 bottom 59.0 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 5-returning-to-zones | dallas | top 59.0 bottom 59.0 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 6-back-from-background | dallas | top 59.0 bottom 59.0 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 7-after-rotation | dallas | top 59.0 bottom 59.0 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 8-austin-after-rotation | austin | top 27.5 bottom 27.5 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 13-largest-text | austin | top 27.5 bottom 27.5 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 14-largest-text | dallas | top 59.0 bottom 59.0 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 9-before-pan | austin | top 59.0 bottom 59.0 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | 9b-pan | austin | first vertex moved 151.0 pt by the drag
+CCH UI iPhone 16 Pro | 10-pan-kept | austin | first vertex moved 0.0 pt after background and tab switch
+CCH UI iPhone 16 Pro | 11-switch-after-pan | dallas | top -62.0 bottom 180.0 left -74.3 right 158.3 underButtons 0 | CLIPPED
+CCH UI iPhone 16 Pro | 12-back-to-austin-after-pan | austin | top 27.5 bottom 27.5 left 16.0 right 68.0 underButtons 0 | CLEAR
+CCH UI iPhone 16 Pro | default-text | gap 361.7 | statsTop 920.0 | screen 874 | fleet 125x20@32,756 | fares 119x20@32,787 | simulation 148x20@32,819 | referral@513
+CCH UI iPhone 16 Pro | largest-text | gap 661.3 | statsTop 1452.0 | screen 874 | fleet 264x43@32,1203 | fares 250x43@32,1257 | simulation 314x43@32,1312 | referral@746

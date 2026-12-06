@@ -40,6 +40,11 @@ struct ZoneMapView: UIViewRepresentable {
     var bottomInset: CGFloat = 0
     /// Extra top padding when the map runs under the status bar and floating controls (Zones).
     var topInset: CGFloat = 0
+    /// Zones: where the controls really are, in window coordinates (the bottom edge of the
+    /// top controls, the top edge of the bottom controls), measured by SwiftUI. They grow
+    /// with the text size and the heatmap panel; nil until measured (then the insets above).
+    var topClearY: CGFloat? = nil
+    var bottomClearY: CGFloat? = nil
     /// The zone's framing padding; nil = the Zones page's. The Home minimap
     /// passes the website's minimap fitBounds padding (top 70, bottom 54, sides 24).
     var framePadding: UIEdgeInsets? = nil
@@ -144,31 +149,66 @@ struct ZoneMapView: UIViewRepresentable {
             map.addOverlay(zone, level: .aboveRoads)
         }
 
-        /// Frames the city's zone (the website's fitBounds, 24pt padding on phones).
+        /// Frames the city's zone: the whole outline inside the part of the map that no
+        /// control covers, with padding on every side (the website's fitBounds).
+        ///
+        /// The rect is computed for the map's full bounds, in plain view points, so the
+        /// result doesn't depend on how MapKit treats the safe area. Then it is checked:
+        /// where the vertices really land (MapKit's own conversion) is compared with the
+        /// target and corrected if needed (build 18 trusted MapKit to add the safe area to
+        /// the padding and never looked).
         func frame(_ key: String, on map: MKMapView, animated: Bool) {
             lastCity = key
-            framedSize = map.bounds.size; framedTop = parent.topInset; framedSafe = map.safeAreaInsets
-            // MapKit fits inside the map's safe area and adds the padding to it: the top and
-            // bottom insets already include it, so it comes off there (the sides keep theirs).
-            var pad = ZoneFraming.insets(parent)
-            pad.top = max(0, pad.top - framedSafe.top); pad.bottom = max(0, pad.bottom - framedSafe.bottom)
-            map.setVisibleMapRect(WebData.city(key).zoneRect, edgePadding: pad, animated: animated)
+            framedSize = map.bounds.size; framedPad = ZoneFraming.insets(parent, in: map)
             moved = false
+            corrections = 0
+            let zone = WebData.city(key).zoneRect
+            guard let target = ZoneFraming.target(map.bounds.size, framedPad) else { return }
+            map.setVisibleMapRect(ZoneFraming.visibleRect(zone, in: map.bounds.size, target: target), animated: animated)
+            if !animated { ensureFramed(map) }
         }
 
         private var framedSize = CGSize.zero
-        private var framedTop: CGFloat = 0
-        private var framedSafe = UIEdgeInsets.zero
+        private var framedPad = UIEdgeInsets.zero
+        /// Corrections since the last framing (a guard against a camera that never settles).
+        private var corrections = 0
         /// The view was moved since the last framing: a gesture, a search or a location.
         var moved = false
 
-        /// The first framing, and again when the map's size or its top inset changes,
-        /// unless the rider (or a search or location) has moved the map since.
+        /// The first framing, and again when the map's size or the controls around it
+        /// change, unless the rider (or a search or location) has moved the map since.
         func frameIfResized(_ map: MKMapView) {
             let size = map.bounds.size
-            guard size.width > 40, size.height > 40, size != framedSize || parent.topInset != framedTop || map.safeAreaInsets != framedSafe else { return }
-            if moved { framedSize = size; framedTop = parent.topInset; framedSafe = map.safeAreaInsets; return }
+            guard size.width > 40, size.height > 40 else { return }
+            let pad = ZoneFraming.insets(parent, in: map)
+            guard lastCity == nil || size != framedSize || !pad.isClose(to: framedPad) else { return }
+            if moved && lastCity != nil { framedSize = size; framedPad = pad; return }
             frame(parent.cityKey, on: map, animated: false)
+        }
+
+        /// The framed view, as the rider sees it: if the outline isn't where it should be
+        /// (MapKit adjusted the rect, or reset the camera after it), move the map so it is.
+        /// Only while the rider hasn't moved the map; at most three corrections per framing.
+        func ensureFramed(_ map: MKMapView) {
+            guard !moved, let key = lastCity, key == parent.cityKey, corrections < 3,
+                  let target = ZoneFraming.target(map.bounds.size, framedPad) else { return }
+            let city = WebData.city(key), zone = city.zoneRect
+            let pts = city.polygon.map { map.convert($0, toPointTo: map) }
+            guard let xs = pts.map(\.x).minMax, let ys = pts.map(\.y).minMax, xs.1 > xs.0, ys.1 > ys.0 else { return }
+            let shown = CGRect(x: xs.0, y: ys.0, width: xs.1 - xs.0, height: ys.1 - ys.0)
+            let want = ZoneFraming.fitted(zone, in: target)
+            guard abs(shown.minX - want.minX) > 1 || abs(shown.minY - want.minY) > 1 || abs(shown.maxX - want.maxX) > 1 || abs(shown.maxY - want.maxY) > 1 else { return }
+            corrections += 1
+            // The rect MapKit really shows (from the outline's measured position), and the
+            // one asked for: shift and scale the request by their difference.
+            let k = shown.width / zone.width          // points per map unit, as shown
+            let shownRect = MKMapRect(x: zone.minX - shown.minX / k, y: zone.minY - shown.minY / k, width: map.bounds.width / k, height: map.bounds.height / k)
+            let wanted = ZoneFraming.visibleRect(zone, in: map.bounds.size, target: target)
+            let current = map.visibleMapRect
+            let sx = wanted.width / shownRect.width, sy = wanted.height / shownRect.height
+            let next = MKMapRect(x: wanted.minX + (current.minX - shownRect.minX) * sx, y: wanted.minY + (current.minY - shownRect.minY) * sy,
+                                 width: current.width * sx, height: current.height * sy)
+            map.setVisibleMapRect(next, animated: false)
         }
 
         func syncAnnotations(on map: MKMapView) {
@@ -226,6 +266,14 @@ struct ZoneMapView: UIViewRepresentable {
             let overlay = HeatmapOverlay(points: want.map { .init(mapPoint: MKMapPoint($0.coordinate), weight: $0.weight) })
             heatOverlay = overlay
             map.addOverlay(overlay, level: .aboveLabels)
+        }
+
+        func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
+            // After a city switch's animation, or a camera change nobody asked for.
+            ensureFramed(mapView)
+            #if DEBUG
+            if parent.interactive { ZoneFramingProbe.shared.record(cityKey: parent.cityKey, map: mapView, moved: moved) }
+            #endif
         }
 
         func mapView(_ mapView: MKMapView, regionWillChangeAnimated animated: Bool) {
@@ -330,9 +378,69 @@ final class SizedMapView: MKMapView {
 
 /// The padding that shows a whole zone clear of the controls over the map.
 enum ZoneFraming {
-    static func insets(_ view: ZoneMapView) -> UIEdgeInsets { view.framePadding ?? zones(top: view.topInset, bottom: view.bottomInset) }
+    /// Clear space between the outline and a control or the screen edge.
+    static let gap: CGFloat = 16
+
+    /// The padding in the map's own points (the map runs edge to edge, under the bars).
+    @MainActor static func insets(_ view: ZoneMapView, in map: UIView) -> UIEdgeInsets {
+        if let pad = view.framePadding { return pad }
+        var top = view.topInset, bottom = view.bottomInset
+        // Measured controls win over the estimates once SwiftUI has laid them out.
+        if let y = view.topClearY, y > 0, let window = map.window { top = max(top, map.convert(CGPoint(x: 0, y: y), from: window).y) }
+        if let y = view.bottomClearY, y > 0, let window = map.window { bottom = max(bottom, map.bounds.height - map.convert(CGPoint(x: 0, y: y), from: window).y) }
+        return zones(top: top, bottom: bottom)
+    }
 
     /// The Zones page: below the city picker, above the bottom controls, and a
     /// little to the left of centre, beside the round buttons on the right.
-    static func zones(top: CGFloat, bottom: CGFloat) -> UIEdgeInsets { UIEdgeInsets(top: top + 16, left: 16, bottom: bottom + 16, right: 68) }
+    static func zones(top: CGFloat, bottom: CGFloat) -> UIEdgeInsets { UIEdgeInsets(top: top + gap, left: gap, bottom: bottom + gap, right: 68) }
+
+    /// Where the outline may go, in the map's points; nil when nothing is left.
+    static func target(_ size: CGSize, _ pad: UIEdgeInsets) -> CGRect? {
+        let r = CGRect(origin: .zero, size: size).inset(by: pad)
+        return r.width > 40 && r.height > 40 ? r : nil
+    }
+
+    /// The zone at the largest scale that fits `target`, centred in it (in points).
+    static func fitted(_ zone: MKMapRect, in target: CGRect) -> CGRect {
+        let k = min(target.width / zone.width, target.height / zone.height)
+        let w = zone.width * k, h = zone.height * k
+        return CGRect(x: target.midX - w / 2, y: target.midY - h / 2, width: w, height: h)
+    }
+
+    /// The visible map rect, for the map's full bounds, that puts the zone there.
+    static func visibleRect(_ zone: MKMapRect, in size: CGSize, target: CGRect) -> MKMapRect {
+        let f = fitted(zone, in: target)
+        let perPoint = zone.width / f.width
+        return MKMapRect(x: zone.minX - f.minX * perPoint, y: zone.minY - f.minY * perPoint,
+                         width: size.width * perPoint, height: size.height * perPoint)
+    }
 }
+
+private extension Array where Element == CGFloat {
+    var minMax: (CGFloat, CGFloat)? { guard let a = self.min(), let b = self.max() else { return nil }; return (a, b) }
+}
+
+private extension UIEdgeInsets {
+    func isClose(to o: UIEdgeInsets) -> Bool { abs(top - o.top) < 0.5 && abs(bottom - o.bottom) < 0.5 && abs(left - o.left) < 0.5 && abs(right - o.right) < 0.5 }
+}
+
+#if DEBUG
+/// UI tests only (launch argument -framingProbe): where every vertex of the shown
+/// city's zone lands on screen, read back from MapKit after each camera change.
+/// The test compares these points with the controls' real frames.
+@MainActor @Observable final class ZoneFramingProbe {
+    static let shared = ZoneFramingProbe()
+    nonisolated static let enabled = ProcessInfo.processInfo.arguments.contains("-framingProbe")
+    var value = ""
+    func record(cityKey: String, map: MKMapView, moved: Bool) {
+        guard Self.enabled else { return }
+        let window = map.window
+        let points = WebData.city(cityKey).polygon.map { c -> CGPoint in
+            let p = map.convert(c, toPointTo: map)
+            return window.map { map.convert(p, to: $0) } ?? p
+        }
+        value = "\(cityKey)|\(moved ? 1 : 0)|" + points.map { String(format: "%.1f:%.1f", $0.x, $0.y) }.joined(separator: ";")
+    }
+}
+#endif

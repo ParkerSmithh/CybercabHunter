@@ -18,6 +18,9 @@ struct ZonesView: View {
     @State private var model = ZonesModel()
     @State private var location = LocationService.shared
     @State private var recenterID = 0
+    /// The controls' edges in window coordinates, for framing the zone between them.
+    @State private var topClearY: CGFloat?
+    @State private var bottomClearY: CGFloat?
     @State private var locationTarget: CLLocationCoordinate2D?
     @State private var proximity: ZoneProximity.Result?
     @State private var statusOpen = false
@@ -41,7 +44,8 @@ struct ZonesView: View {
                 ZoneMapView(cityKey: model.city, heatMode: model.mode == .heat, liveDetections: model.source == .following ? [] : (model.live[model.city] ?? []), followingSpots: model.followingSpots,
                             heatPoints: model.heatPoints, cameraDots: model.cameraDots, facilities: facilities.visible(in: model.city), place: place, locationFix: location.location, recenterID: recenterID, locationTarget: locationTarget,
                             bottomInset: geo.safeAreaInsets.bottom + 64 + MapControl.height + (model.mode == .heat ? (heatExpanded ? 140 : 50) : 0),   // above the bottom controls
-                            topInset: geo.safeAreaInsets.top + 8 + MapControl.height, selectionActive: selection != nil) { selection = $0 }   // under the status bar, header and the Search button
+                            topInset: geo.safeAreaInsets.top + 8 + MapControl.height,   // under the status bar, header and the Search button
+                            topClearY: topClearY, bottomClearY: bottomClearY, selectionActive: selection != nil) { selection = $0 }
                     .ignoresSafeArea()
                     .accessibilityIdentifier("zonesMap")
                 // A soft scrim so the status bar and the Account button stay readable over a bright map.
@@ -52,6 +56,13 @@ struct ZonesView: View {
                     .accessibilityHidden(true)
                 topControls
                 facilityEmptyNote
+                #if DEBUG
+                if ZoneFramingProbe.enabled {
+                    Color.clear.frame(width: 1, height: 1).accessibilityElement()
+                        .accessibilityIdentifier("framingProbe").accessibilityValue(ZoneFramingProbe.shared.value)
+                        .allowsHitTesting(false)
+                }
+                #endif
             }
         }
         .overlay { if model.source == .following && model.mode == .normal { followingOverlay } }
@@ -172,6 +183,8 @@ struct ZonesView: View {
                 MapGlassButton(systemImage: "line.3.horizontal.decrease", label: "Zone details") { showingDetails = true }
                     .accessibilityIdentifier("zoneDetailsButton")
             }
+            // The map frames the zone below this row (it grows with the text size).
+            .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).maxY }) { topClearY = $0 }
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 0) {
                     if location.requesting || location.message != nil || proximity != nil {
@@ -396,6 +409,8 @@ struct ZonesView: View {
                 .accessibilityIdentifier("replayButton")
             }
         }
+        // The map frames the zone above these controls (the heatmap panel included).
+        .onGeometryChange(for: CGFloat.self, of: { $0.frame(in: .global).minY }) { bottomClearY = $0 }
         .padding(.horizontal, 12)
         .padding(.bottom, 64)   // above the Liquid Glass tab bar
     }

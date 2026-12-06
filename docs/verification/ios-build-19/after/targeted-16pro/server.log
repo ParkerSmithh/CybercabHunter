@@ -1,0 +1,25 @@
+(node:12710) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/parkersmith/Downloads/Website/.worktrees/claude-ios-build-19/worker/db.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/parkersmith/Downloads/Website/.worktrees/claude-ios-build-19/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+READY http://127.0.0.1:8799
+Request failed {
+  method: 'GET',
+  path: '/videos/cybercab-animation-web',
+  dependency: 'unknown'
+}
+Request failed {
+  method: 'GET',
+  path: '/videos/cybercab-animation-web',
+  dependency: 'unknown'
+}
+Request failed {
+  method: 'GET',
+  path: '/videos/cybercab-animation-web',
+  dependency: 'unknown'
+}
+Request failed {
+  method: 'GET',
+  path: '/videos/cybercab-animation-web',
+  dependency: 'unknown'
+}
