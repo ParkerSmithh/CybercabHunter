@@ -1,0 +1,13 @@
+1440 Daily 1120x178.015625, Referrals 1120x178.015625, gap 16.0
+1920: Daily 1120x178.0, Referrals 1120x178.0
+1440: Daily 1120x178.0, Referrals 1120x178.0
+1280: Daily 1120x178.0, Referrals 1120x178.0
+1100: Daily 1020x178.0, Referrals 1020x178.0
+1024: Daily 944x202.2, Referrals 944x202.2
+820: Daily 772x247.8, Referrals 772x232.0
+768: Daily 720x247.8, Referrals 720x232.0
+600: Daily 552x168.5, Referrals 552x239.7
+390: Daily 342x193.5, Referrals 342x287.8
+375: Daily 327x209.7, Referrals 327x317.7
+320: Daily 272x219.8, Referrals 272x388.5
+844x390 landscape: Daily 796x247.8, Referrals 796x232.0

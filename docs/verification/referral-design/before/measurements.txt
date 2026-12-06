@@ -1,0 +1,6 @@
+desktop daily 1120.0x178.0 (no referral card)
+desktop hero links: Browse sightingsView News -> /news 140x44 | Explore service zones -> #map 165x44
+desktop referrals page height 2741 overflowX false
+mobile daily 342.0x193.5 (no referral card)
+mobile hero links: Browse sightingsView News -> /news 182x44 | Explore service zones -> #map 165x44
+mobile referrals page height 3952 overflowX false

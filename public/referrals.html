@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="css/style.css?v=80">
 <link rel="stylesheet" href="css/brand-type.css?v=5">
 <link rel="stylesheet" href="css/site-nav.css?v=3">
-<link rel="stylesheet" href="css/referrals.css?v=1">
+<link rel="stylesheet" href="css/referrals.css?v=2">
 <script src="/js/cities.js?v=5"></script>
 </head>
 <body class="bg-void text-slate-100 font-body">
@@ -110,17 +110,26 @@
 <main id="main" tabindex="-1" class="ref-page">
   <!-- Robotaxi referral directory (js/referrals.js, worker/referrals.js). Everything
        about Tesla's program comes from GET /api/referrals/program; nothing here
-       states a reward, limit or city of its own. -->
-  <section class="ref-hero">
-    <div class="ref-wrap">
-      <p class="ref-eyebrow">Tesla Robotaxi</p>
-      <h1 class="ref-title">ROBOTAXI REFERRALS</h1>
-      <p class="ref-sub">Discover Robotaxi referrals and share your referral code with the CybercabHunter community.</p>
+       states a reward, limit, city or date of its own. -->
+  <!-- Hero: the night-street Cybercab (images/HeroImage.png as web copies in
+       images/referrals/) under its own dark scrim, so the text stays light in both
+       themes. The two buttons follow the program (js/referrals.js heroActions). -->
+  <section class="ref-hero" aria-labelledby="refTitle">
+    <img class="ref-hero-img" src="images/referrals/robotaxi-night-1600.webp" srcset="images/referrals/robotaxi-night-960.webp 960w, images/referrals/robotaxi-night-1600.webp 1600w" sizes="100vw" width="1600" height="1067" alt="A Tesla Cybercab parked on a wet city street at night" fetchpriority="high" decoding="async">
+    <div class="ref-hero-scrim" aria-hidden="true"></div>
+    <div class="ref-wrap ref-hero-inner">
+      <p class="ref-eyebrow">Tesla Robotaxi · Community directory</p>
+      <h1 class="ref-title" id="refTitle">ROBOTAXI<br>REFERRALS</h1>
+      <p class="ref-sub">Find Robotaxi referrals shared by riders, follow Tesla's official terms as they're confirmed, and list your own when submissions open.</p>
       <div class="ref-status" id="refStatus" data-status="loading" role="status" aria-live="polite">
         <span class="ref-status-dot" aria-hidden="true"></span>
         <span class="ref-status-label" id="refStatusLabel">Checking program status…</span><span class="sr-only"> (Tesla Robotaxi referral program status)</span>
       </div>
       <p class="ref-announcement hidden" id="refAnnouncement"></p>
+      <div class="ref-hero-actions">
+        <a class="ref-btn ref-btn-gold ref-btn-lg" id="refHeroPrimary" href="#refProgram">See program status</a>
+        <a class="ref-btn ref-btn-glass ref-btn-lg" id="refHeroSecondary" href="#refHow">How it works</a>
+      </div>
     </div>
   </section>
 
@@ -132,6 +141,14 @@
   </section>
 
   <section class="ref-wrap ref-grid">
+    <div class="ref-panel ref-program" id="refProgram" aria-labelledby="refProgramTitle">
+      <h2 class="ref-h2" id="refProgramTitle">PROGRAM STATUS</h2>
+      <p class="ref-program-text" id="refProgramText">Based on the latest verified information, Tesla has not officially confirmed a Robotaxi referral program. When it does, this page will list the official terms and open for referral listings.</p>
+      <!-- Where the program stands, from its status and submissions switch (js/referrals.js renderTrack). -->
+      <ol class="ref-track" id="refTrack" aria-label="Where the program stands"></ol>
+      <dl class="ref-facts" id="refFacts"></dl>
+      <p class="ref-verified" id="refVerified"></p>
+    </div>
     <div class="ref-panel ref-mine" id="refMine" aria-labelledby="refMineTitle">
       <div class="ref-panel-head">
         <h2 class="ref-h2" id="refMineTitle">POST YOUR REFERRAL</h2>
@@ -139,15 +156,34 @@
       </div>
       <div id="refMineBody"><p class="ref-muted">Loading…</p></div>
     </div>
-    <div class="ref-panel ref-program" aria-labelledby="refProgramTitle">
-      <h2 class="ref-h2" id="refProgramTitle">PROGRAM STATUS</h2>
-      <p class="ref-program-text" id="refProgramText">Based on the latest verified information, Tesla has not officially confirmed a Robotaxi referral program. When it does, this page will list the official terms and open for referral listings.</p>
-      <dl class="ref-facts" id="refFacts"></dl>
-      <p class="ref-verified" id="refVerified"></p>
-    </div>
   </section>
 
-  <section class="ref-wrap ref-directory" aria-labelledby="refDirTitle">
+  <section class="ref-wrap ref-how" id="refHow" aria-labelledby="refHowTitle">
+    <h2 class="ref-h2" id="refHowTitle">HOW IT WORKS</h2>
+    <ol class="ref-steps">
+      <li>
+        <span class="ref-step-n" aria-hidden="true">01</span>
+        <span class="ref-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></svg></span>
+        <h3>Find a referral</h3>
+        <p>Browse referrals shared by the CybercabHunter community when listings become available.</p>
+      </li>
+      <li>
+        <span class="ref-step-n" aria-hidden="true">02</span>
+        <span class="ref-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l0 2"/><path d="M15 11l0 2"/><path d="M15 17l0 2"/><path d="M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-3a2 2 0 0 0 0 -4v-3a2 2 0 0 1 2 -2"/></svg></span>
+        <h3>Use a referral</h3>
+        <p id="refHowApply">Follow the official referral instructions and eligibility requirements.</p>
+      </li>
+      <li>
+        <span class="ref-step-n" aria-hidden="true">03</span>
+        <span class="ref-step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M18 6m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M18 18m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></span>
+        <h3>Share your referral</h3>
+        <p>Sign in and share your own referral when submissions are enabled.</p>
+      </li>
+    </ol>
+    <p class="ref-steps-note">Each account keeps one active listing at a time, listed until you remove or replace it (unless it expires or is removed by moderation). This is CybercabHunter's directory rule, not Tesla's.</p>
+  </section>
+
+  <section class="ref-wrap ref-directory" id="refDirectory" aria-labelledby="refDirTitle">
     <div class="ref-dir-head">
       <h2 class="ref-h2" id="refDirTitle">COMMUNITY REFERRALS</h2>
       <div class="ref-controls">
@@ -167,24 +203,17 @@
     <div class="ref-more"><button type="button" class="ref-btn ref-btn-ghost hidden" id="refMore">Load more</button></div>
   </section>
 
-  <section class="ref-wrap ref-how" aria-labelledby="refHowTitle">
-    <h2 class="ref-h2" id="refHowTitle">HOW IT WORKS</h2>
-    <ol class="ref-steps">
-      <li><span class="ref-step-n">1</span><div><h3>Pick a referral</h3><p>Copy a code or open a link from the directory. Listings rotate so every contributor gets a fair turn at the top.</p></div></li>
-      <li><span class="ref-step-n">2</span><div><h3>Use it in Tesla's app</h3><p id="refHowApply">How a referral is applied will follow Tesla's official instructions once the program launches.</p></div></li>
-      <li><span class="ref-step-n">3</span><div><h3>Share your own</h3><p>Each CybercabHunter account can keep one active referral listing at a time. It stays listed until you remove or replace it, unless it expires or is removed by moderation. This is CybercabHunter's directory rule, not Tesla's.</p></div></li>
-    </ol>
-  </section>
-
   <section class="ref-wrap ref-faq" aria-labelledby="refFaqTitle">
-    <h2 class="ref-h2" id="refFaqTitle">FREQUENTLY ASKED QUESTIONS</h2>
+    <div class="ref-faq-intro">
+      <h2 class="ref-h2" id="refFaqTitle">FREQUENTLY ASKED QUESTIONS</h2>
+      <p>Answers about Tesla's program come from its official sources once confirmed. Anything Tesla hasn't confirmed says so.</p>
+    </div>
     <div id="refFaq"></div>
   </section>
 
   <section class="ref-wrap">
     <p class="ref-legal">CybercabHunter is an independent community website and is not affiliated with, endorsed by or sponsored by Tesla, Inc. Program details shown as confirmed link to their official source; everything else is marked "Not confirmed by Tesla."</p>
   </section>
-
   <dialog class="ref-dialog" id="refFormDialog" aria-labelledby="refFormTitle">
     <form method="dialog" id="refForm" novalidate>
       <h2 class="ref-h2" id="refFormTitle">POST YOUR REFERRAL</h2>
@@ -397,7 +426,7 @@
 <script>
   CCC.init();
 </script>
-<script src="js/referrals.js?v=1"></script>
+<script src="js/referrals.js?v=2"></script>
 <script src="/vendor/gsap-3.13.0.min.js" defer></script>
 <script src="/vendor/ScrollTrigger-3.13.0.min.js" defer></script>
 <script src="js/animated-content.js?v=1" defer></script>
