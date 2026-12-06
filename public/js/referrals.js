@@ -78,6 +78,8 @@
     const src = (p.sources || []).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a>`).join(' · ');
     $('refVerified').innerHTML = (p.last_verified ? `Last verified ${esc(p.last_verified)}. ` : 'Not yet verified against an official Tesla source. ') + (src ? `Sources: ${src}` : '');
     if (p.how_to_apply) $('refHowApply').textContent = p.how_to_apply;
+    heroActions(p);
+    renderTrack(p);
     // City filter: only when Tesla's program is city-specific.
     const cities = p.cities || [];
     $('refCityWrap').classList.toggle('hidden', !cities.length);
@@ -89,6 +91,26 @@
     $('refLinkHint').textContent = p.allowed_domains && p.allowed_domains.length ? 'Official links only: ' + p.allowed_domains.map(d => d.replace(/^\*\./, '')).join(', ') : 'Links open once Tesla\'s official link format is confirmed.';
     $('refFormLink').disabled = !(p.allowed_domains && p.allowed_domains.length);
     renderFaq();
+  }
+  // The hero's two buttons follow the program: before launch, its status and how it
+  // works; once open, the directory and posting. Links only: nothing here bypasses the
+  // server's submission rules.
+  function heroActions(p) {
+    const a = $('refHeroPrimary'), b = $('refHeroSecondary');
+    const set = (el, text, href) => { el.textContent = text; el.setAttribute('href', href); };
+    if (p.status === 'active' && p.submissions_open) { set(a, 'Browse referrals', '#refDirectory'); set(b, 'Post your referral', '#refMine'); }
+    else if (p.status === 'awaiting_launch') { set(a, 'See program status', '#refProgram'); set(b, 'How it works', '#refHow'); }
+    else { set(a, 'Browse referrals', '#refDirectory'); set(b, 'Program status', '#refProgram'); }
+  }
+  // Where the program stands: the directory (ready), Tesla's terms (confirmed once a
+  // moderator sets the program active from official sources), community submissions.
+  function renderTrack(p) {
+    const open = p.status === 'active' && p.submissions_open;
+    const confirmed = p.status !== 'awaiting_launch';
+    const step = (state, title, text) => `<li data-state="${state}"><span class="ref-track-dot" aria-hidden="true"></span><div><strong>${esc(title)}</strong><span>${esc(text)}</span></div><span class="sr-only"> (${state === 'done' ? 'done' : 'not yet'})</span></li>`;
+    $('refTrack').innerHTML = step('done', 'Referral directory', 'Ready on CybercabHunter')
+      + step(confirmed ? 'done' : 'pending', 'Tesla\'s official details', confirmed ? 'Shown below with their sources' : 'Awaiting confirmation from Tesla')
+      + step(open ? 'done' : 'pending', 'Community submissions', open ? 'Open: one listing per account' : (p.status === 'awaiting_launch' ? 'Open when the program is activated' : 'Not open right now'));
   }
   function cityName(c) {
     const a = window.CCH_CITIES && CCH_CITIES.SERVICE_AREAS && CCH_CITIES.SERVICE_AREAS.find(x => x.key === c);
@@ -110,7 +132,7 @@
       ['Is a first ride required?', known(p.first_ride_rule)],
       ['How do I apply a referral?', known(p.how_to_apply)],
       ['Does Tesla allow sharing referrals publicly?', known(p.public_sharing)],
-      ['How do I post my referral on CybercabHunter?', 'Sign in, then use Post Your Referral on this page or Referral on the Home screen of the CybercabHunter app. Submissions open once Tesla launches its program.'],
+      ['How do I post my referral on CybercabHunter?', 'Sign in, then use Post Your Referral on this page. Submissions open once Tesla launches its program.'],
       ['How do I edit, delete or replace my referral?', 'In My Referral, choose Edit to change your code or link, or Delete to remove the listing. After deleting, you can post a new referral right away. Each account can keep one active listing at a time; this is CybercabHunter\'s rule, not Tesla\'s. Listings never expire on a schedule.']
     ];
     $('refFaq').innerHTML = items.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
@@ -193,13 +215,15 @@
       if (rep) rep.addEventListener('click', () => openReport(r.id));
     });
   }
+  // An empty directory: the gold Cybercab on an open road, and what happens next.
+  const EMPTY_ART = '<div class="ref-empty-art" aria-hidden="true"><span class="ref-empty-road"></span><img src="images/referrals/cybercab-gold-360.webp" srcset="images/referrals/cybercab-gold-360.webp 1x, images/referrals/cybercab-gold-720.webp 2x" width="360" height="199" alt="" loading="lazy" decoding="async"></div>';
   function emptyState() {
     const p = state.program;
     const e = $('refEmpty');
-    if (!p || p.status === 'awaiting_launch') e.innerHTML = '<h3>Referrals open when Tesla launches its program</h3><p>Tesla hasn\'t announced a Robotaxi referral program yet. When it does, community members will list their referral codes and links here, in a fair rotation, with the official terms above.</p>';
-    else if (p.status === 'paused') e.innerHTML = '<h3>The program is paused</h3><p>New referrals open again when Tesla resumes the program.</p>';
-    else if (p.status === 'ended') e.innerHTML = '<h3>The program has ended</h3><p>Tesla\'s Robotaxi referral program is no longer running.</p>';
-    else e.innerHTML = `<h3>No referrals listed yet</h3><p>${state.city ? 'None for this city yet.' : 'Be the first to share your Robotaxi referral.'}</p>`;
+    if (!p || p.status === 'awaiting_launch') e.innerHTML = EMPTY_ART + '<h3>Referrals open when Tesla launches its program</h3><p>Tesla hasn\'t announced a Robotaxi referral program yet. When it does, community members will list their referral codes and links here, in a fair rotation, with the official terms above.</p>';
+    else if (p.status === 'paused') e.innerHTML = EMPTY_ART + '<h3>The program is paused</h3><p>New referrals open again when Tesla resumes the program.</p>';
+    else if (p.status === 'ended') e.innerHTML = EMPTY_ART + '<h3>The program has ended</h3><p>Tesla\'s Robotaxi referral program is no longer running.</p>';
+    else e.innerHTML = EMPTY_ART + `<h3>No referrals listed yet</h3><p>${state.city ? 'None for this city yet.' : 'Be the first to share your Robotaxi referral.'}</p>`;
     e.classList.remove('hidden');
   }
   async function loadPage(reset) {
