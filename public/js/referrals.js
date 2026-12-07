@@ -146,11 +146,9 @@
   }
 
   // ---- My referral ----
-  // Moderator early access: shown only when the server's /api/referrals/mine says
-  // early_access (a moderator, before launch). The server enforces it on every post
-  // and edit; this only explains why the form is available.
-  const SHIELD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>';
-  const EARLY_NOTE = `<span class="ref-early-badge">${SHIELD}Moderator Early Access</span><p>Public submissions are currently closed. As a moderator, you can submit and manage your own referral before submissions open to the community.</p>`;
+  // Moderator early access (the server's /api/referrals/mine early_access: a moderator,
+  // before launch). The server enforces it on every post and edit; the page shows no
+  // label for it, only the enabled form.
   const early = () => !!(state.mine && state.mine.early_access === true);
   function renderMine() {
     const body = $('refMineBody'), chip = $('refMineStatus'), title = $('refMineTitle');
@@ -169,8 +167,7 @@
       title.textContent = 'MY REFERRAL';
       chip.textContent = L.status === 'active' ? 'Active' : L.status;
       chip.className = 'ref-chip ' + (L.status === 'active' ? 'is-active' : 'is-ended');
-      body.innerHTML = `${early() ? `<div class="ref-early">${EARLY_NOTE}</div>` : ''}
-        ${L.code ? `<div class="ref-code" aria-label="Referral code">${esc(L.code)}</div>` : ''}
+      body.innerHTML = `${L.code ? `<div class="ref-code" aria-label="Referral code">${esc(L.code)}</div>` : ''}
         ${L.link ? `<a class="ref-link" href="${esc(L.link)}" target="_blank" rel="noopener noreferrer nofollow">${esc(L.link)}</a>` : ''}
         <div class="ref-meta"><span>Listed ${esc(L.listed_on)}</span>${L.updated_on && L.updated_on !== L.listed_on ? `<span>Updated ${esc(L.updated_on)}</span>` : ''}${L.city ? `<span>${esc(cityName(L.city))}</span>` : ''}${L.expires_on ? `<span>Expires ${esc(L.expires_on)}</span>` : ''}</div>
         <div class="ref-actions">
@@ -189,7 +186,7 @@
     }
     title.textContent = 'POST YOUR REFERRAL';
     if (m.blocked) { body.innerHTML = '<p class="ref-muted">Referral posting is disabled for this account. Contact support if you think this is a mistake.</p>'; return; }
-    body.innerHTML = `${early() ? `<div class="ref-early">${EARLY_NOTE}</div>` : ''}<p class="ref-muted">${open || early() ? 'Share your Tesla Robotaxi referral with riders. Your listing stays up until you remove or replace it.' : 'Referral posting opens when Tesla launches its Robotaxi referral program.'}</p>
+    body.innerHTML = `<p class="ref-muted">${open || early() ? 'Share your Tesla Robotaxi referral with riders. Your listing stays up until you remove or replace it.' : 'Referral posting opens when Tesla launches its Robotaxi referral program.'}</p>
       <div class="ref-actions"><button type="button" class="ref-btn ref-btn-gold" id="refPost" ${m.can_submit ? '' : 'disabled aria-disabled="true"'}>Post your referral</button></div>`;
     $('refPost').addEventListener('click', () => openForm(null));
   }
@@ -425,8 +422,6 @@
     $('refFormCity').value = listing && listing.city ? listing.city : '';
     $('refFormExpiry').value = listing && listing.expires_on ? listing.expires_on : '';
     $('refFormError').classList.add('hidden');
-    $('refFormEarly').innerHTML = early() ? EARLY_NOTE : '';
-    $('refFormEarly').classList.toggle('hidden', !early());
     $('refFormDialog').showModal();
     $('refFormCode').focus();
   }

@@ -31,6 +31,8 @@ async function open(opts = {}) {
   return { ctx, page };
 }
 const visible = (page, sel) => page.isVisible(sel);
+// The removed moderator early-access badge and message must not appear anywhere.
+const noLabel = async page => !(await page.$('.ref-early, .ref-early-badge, #refFormEarly')) && !/Moderator Early Access|As a moderator, you can submit/.test(await page.textContent('body'));
 const program = async () => (await (await fetch(origin + '/api/referrals/program')).json()).program;
 const contrast = (page, sel) => page.$eval(sel, el => {
   const parse = c => { const p = c.match(/rgba?\(([^)]+)\)/)[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
@@ -45,7 +47,7 @@ const contrast = (page, sel) => page.$eval(sel, el => {
 console.log('1. Before any listing: signed out, a regular user');
 {
   const S = await open();
-  check('signed out: no early-access note, sign-in prompt, no form button', !(await visible(S.page, '.ref-early')) && (await visible(S.page, '#refSignIn')) && !(await S.page.$('#refPost')));
+  check('signed out: no early-access label, sign-in prompt, no form button', !(await S.page.$('.ref-early, .ref-early-badge')) && (await visible(S.page, '#refSignIn')) && !(await S.page.$('#refPost')));
   check('the empty directory shows CybercabFlipped', await S.page.isVisible('.ref-empty-art img'));
   check('no pre-launch listings note when there are no listings', !(await visible(S.page, '#refPrelaunch')));
   await S.ctx.close();
@@ -59,18 +61,20 @@ console.log('1. Before any listing: signed out, a regular user');
 console.log('2. A moderator posts early');
 {
   const M = await open({ session: 's-mod' });
-  check('moderator: the Moderator Early Access note shows in My Referral', await visible(M.page, '#refMineBody .ref-early-badge'));
-  check('with the explanation', /Public submissions are currently closed\. As a moderator, you can submit and manage your own referral before submissions open to the community\./.test(await M.page.textContent('#refMineBody .ref-early')));
+  check('moderator: no early-access badge or message in My Referral', await noLabel(M.page));
+  check('moderator: the ordinary posting text shows', /Share your Tesla Robotaxi referral with riders\./.test(await M.page.textContent('#refMineBody')));
   check('moderator: "Post your referral" is enabled', !(await M.page.$eval('#refPost', b => b.disabled)));
   await shot(M.page.locator('#refMine'), 'desktop-moderator-my-referral-empty');
   await M.page.click('#refPost');
-  check('the form opens with the early-access note', (await visible(M.page, '#refFormDialog')) && (await visible(M.page, '#refFormEarly .ref-early-badge')));
+  check('the form opens, with no early-access badge or message', (await visible(M.page, '#refFormDialog')) && await noLabel(M.page));
+  check('the form starts with its title, then the usual instructions', await M.page.$eval('#refFormTitle', h => h.nextElementSibling.classList.contains('ref-muted')));
   check('the link field stays disabled (no official domain configured)', await M.page.$eval('#refFormLink', i => i.disabled));
   await shot(M.page.locator('#refFormDialog'), 'desktop-moderator-form');
   await M.page.fill('#refFormCode', 'modearly1');
   await M.page.click('#refFormSubmit');
   await M.page.waitForSelector('#refMineBody .ref-code');
-  check('posted: My Referral shows the code, with the early-access note', (await M.page.textContent('#refMineBody .ref-code')) === 'MODEARLY1' && await visible(M.page, '#refMineBody .ref-early-badge'));
+  check('posted: My Referral shows the code, with no early-access label', (await M.page.textContent('#refMineBody .ref-code')) === 'MODEARLY1' && await noLabel(M.page));
+  check('My Referral starts with the code (no leftover container or gap)', await M.page.$eval('#refMineBody', b => b.firstElementChild.classList.contains('ref-code')));
   await M.page.waitForSelector('#refCards .ref-card');
   check('it appears in the directory, and the pre-launch note shows above it', (await M.page.$$('#refCards .ref-card')).length === 1 && await visible(M.page, '#refPrelaunch'));
   check('the hero still says awaiting launch; the empty message is gone', /AWAITING OFFICIAL LAUNCH/.test(await M.page.textContent('#refStatusLabel')) && !(await visible(M.page, '#refEmpty')));
@@ -78,7 +82,7 @@ console.log('2. A moderator posts early');
   await shot(M.page.locator('#refMine'), 'desktop-moderator-my-referral-listed');
   // Edit
   await M.page.click('#refEdit');
-  check('edit opens with the early-access note', await visible(M.page, '#refFormEarly .ref-early-badge'));
+  check('edit opens with no early-access label', (await visible(M.page, '#refFormDialog')) && await noLabel(M.page));
   await M.page.fill('#refFormCode', 'MODEARLY2');
   await M.page.click('#refFormSubmit');
   await M.page.waitForFunction(() => document.querySelector('#refMineBody .ref-code')?.textContent === 'MODEARLY2');
@@ -100,10 +104,9 @@ console.log('2. A moderator posts early');
   await shot(M.page, 'desktop-moderator-directory', { fullPage: false });
   // Light theme
   await M.page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
-  const cr = await contrast(M.page, '#refMineBody .ref-early-badge');
-  check(`light theme: the badge text is at least 4.5:1 (${cr.toFixed(2)}:1)`, cr >= 4.5);
-  const cp = await contrast(M.page, '#refMineBody .ref-early p');
-  check(`light theme: the explanation is at least 4.5:1 (${cp.toFixed(2)}:1)`, cp >= 4.5);
+  check('light theme: still no early-access label', await noLabel(M.page));
+  const cp = await contrast(M.page, '#refMineBody .ref-note');
+  check(`light theme: My Referral text is at least 4.5:1 (${cp.toFixed(2)}:1)`, cp >= 4.5);
   await M.page.evaluate(() => document.getElementById('refMine').scrollIntoView({ block: 'center' }));
   await shot(M.page.locator('#refMine'), 'desktop-moderator-my-referral-light');
   check('no horizontal overflow (moderator, desktop)', !(await M.page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)));
@@ -138,11 +141,11 @@ console.log('3. Everyone else sees the listing, not the privilege');
 console.log('4. Phones');
 {
   const M = await open({ session: 's-mod', width: 390, height: 844, mobile: true });
-  check('390, moderator: the note and the code fit, no horizontal overflow', (await visible(M.page, '#refMineBody .ref-early-badge')) && !(await M.page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)));
+  check('390, moderator: the code shows with no early-access label, no horizontal overflow', (await visible(M.page, '#refMineBody .ref-code')) && await noLabel(M.page) && !(await M.page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)));
   await M.page.evaluate(() => document.getElementById('refMine').scrollIntoView());
   await shot(M.page, 'mobile-moderator-my-referral');
   await M.page.click('#refEdit');
-  check('390: the edit form fits the screen with the note', await M.page.$eval('#refFormDialog', d => d.getBoundingClientRect().width <= innerWidth));
+  check('390: the edit form fits the screen, no early-access label', (await M.page.$eval('#refFormDialog', d => d.getBoundingClientRect().width <= innerWidth)) && await noLabel(M.page));
   await shot(M.page, 'mobile-moderator-form');
   await M.ctx.close();
   const A = await open({ session: 's-alice', width: 390, height: 844, mobile: true });
