@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="css/style.css?v=80">
 <link rel="stylesheet" href="css/brand-type.css?v=5">
 <link rel="stylesheet" href="css/site-nav.css?v=3">
-<link rel="stylesheet" href="css/referrals.css?v=2">
+<link rel="stylesheet" href="css/referrals.css?v=3">
 <script src="/js/cities.js?v=5"></script>
 </head>
 <body class="bg-void text-slate-100 font-body">
@@ -266,6 +266,39 @@
       </div>
     </form>
   </dialog>
+
+  <!-- Moderators only (js/referrals.js modRemove): removes a listing through the
+       moderation API (POST /api/moderation/referrals/action, moderator-checked on
+       the server). The listing is kept as "removed": history, restore and the
+       no-repost rule all still apply. -->
+  <dialog class="ref-dialog" id="refModDialog" aria-labelledby="refModTitle">
+    <form method="dialog" id="refModForm">
+      <h2 class="ref-h2" id="refModTitle">REMOVE THIS REFERRAL?</h2>
+      <dl class="ref-mod-facts">
+        <dt>Referral</dt><dd id="refModWhat" class="ref-mod-code"></dd>
+        <dt>Listed by</dt><dd id="refModWho"></dd>
+      </dl>
+      <label class="ref-field"><span>Reason</span>
+        <select id="refModReason" aria-required="true">
+          <option value="">Choose a reason</option>
+          <option value="Invalid code">Invalid code</option>
+          <option value="Expired">Expired</option>
+          <option value="Incorrect reward info">Incorrect reward info</option>
+          <option value="Suspicious link">Suspicious link</option>
+          <option value="Spam">Spam</option>
+          <option value="Duplicate">Duplicate</option>
+          <option value="Other">Other</option>
+        </select>
+      </label>
+      <label class="ref-field"><span>Note for the moderation log (optional)</span><textarea id="refModNote" maxlength="240" rows="2"></textarea></label>
+      <p class="ref-mod-help">The listing leaves the directory and its code or link can't be listed again. You can restore it from Moderation.</p>
+      <p class="ref-form-error hidden" id="refModError" role="alert"></p>
+      <div class="ref-actions">
+        <button type="button" class="ref-btn ref-btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="ref-btn ref-btn-danger" id="refModConfirm">Remove referral</button>
+      </div>
+    </form>
+  </dialog>
 </main>
 
 
@@ -426,7 +459,7 @@
 <script>
   CCC.init();
 </script>
-<script src="js/referrals.js?v=2"></script>
+<script src="js/referrals.js?v=3"></script>
 <script src="/vendor/gsap-3.13.0.min.js" defer></script>
 <script src="/vendor/ScrollTrigger-3.13.0.min.js" defer></script>
 <script src="js/animated-content.js?v=1" defer></script>

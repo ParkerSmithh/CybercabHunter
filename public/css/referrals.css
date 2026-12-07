@@ -193,3 +193,28 @@
 .ref-reasons label{display:flex; align-items:center; gap:10px; min-height:40px;}
 .ref-reasons input{accent-color:rgb(var(--gold));}
 @media (prefers-reduced-motion:reduce){ .ref-hero-img, .ref-card-enter, .ref-dialog[open], .ref-status-dot, .ref-skel{animation:none !important;} }
+
+/* ---- Moderators: the ⋯ menu on each card and the removal dialog (js/referrals.js addModMenu) ---- */
+.ref-card.has-mod .ref-who{padding-right:112px;}
+.ref-card.has-mod .ref-report{right:56px;}
+.ref-card.is-menu-open{z-index:5;}
+.ref-mod{position:absolute; top:8px; right:8px;}
+.ref-mod-btn{display:flex; align-items:center; justify-content:center; width:44px; height:44px; border-radius:10px; color:rgb(var(--n-400)); transition:background-color var(--t-fast) ease, color var(--t-fast) ease;}
+.ref-mod-btn svg{width:18px; height:18px; fill:currentColor;}
+.ref-mod-btn:hover, .ref-mod-btn[aria-expanded="true"]{color:rgb(var(--ink)); background:rgb(var(--ink) / .07);}
+.ref-mod-btn:focus-visible, .ref-mod-item:focus-visible{outline:2px solid rgb(var(--gold)); outline-offset:2px;}
+.ref-mod-menu{position:absolute; top:calc(100% + 4px); right:0; min-width:212px; padding:6px; border:1px solid rgb(var(--ink) / .12); border-radius:12px; background:rgb(var(--surface)); box-shadow:0 18px 40px -16px rgb(0 0 0 / .75); animation:ref-in .16s var(--ease) both;}
+.ref-mod-menu[hidden]{display:none;}
+.ref-mod-item{display:flex; align-items:center; gap:10px; width:100%; min-height:44px; padding:0 12px; border-radius:8px; font-size:14px; font-weight:600; text-align:left; color:rgb(var(--ink));}
+.ref-mod-item svg{flex:none; width:17px; height:17px; color:rgb(var(--n-400));}
+.ref-mod-item:hover, .ref-mod-item:focus-visible{background:rgb(var(--ink) / .06);}
+.ref-mod-item.is-danger{color:rgb(var(--danger-ink));}
+.ref-mod-item.is-danger svg{color:rgb(var(--danger));}
+.ref-mod-item.is-danger:hover, .ref-mod-item.is-danger:focus-visible{background:rgb(var(--danger) / .12);}
+.ref-mod-facts{display:grid; grid-template-columns:auto minmax(0, 1fr); gap:8px 16px; margin-top:16px; padding:14px 16px; border:1px solid rgb(var(--ink) / .08); border-radius:10px; background:rgb(var(--bg)); font-size:14px;}
+.ref-mod-facts dt{color:rgb(var(--n-500));}
+.ref-mod-facts dd{min-width:0; font-weight:600; color:rgb(var(--ink)); overflow-wrap:anywhere;}
+.ref-mod-code{font-family:ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing:.04em;}
+.ref-mod-help{margin-top:14px; font-size:13px; line-height:1.5; color:rgb(var(--n-400));}
+#refModConfirm:disabled{opacity:.6; cursor:progress;}
+@media (prefers-reduced-motion: reduce){ .ref-mod-menu{animation:none;} }

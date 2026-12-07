@@ -153,8 +153,13 @@
     load();
   }));
   $('modRefSearch').addEventListener('submit', e => { e.preventDefault(); query = $('modRefQuery').value.trim(); load(); });
+  // #referrals=<code or link> (the Referrals page's "View in moderation"): search for it.
+  { const m = /^#referrals=(.+)$/.exec(location.hash); if (m) { try { query = decodeURIComponent(m[1]).trim().slice(0, 300); } catch (e) { query = ''; } $('modRefQuery').value = query; } }
   $('modRefSettings').addEventListener('submit', saveSettings);
   document.addEventListener('cch:moderation-referrals', () => { if (!loaded) { loaded = true; loadSettings(); } load(); });
+  // moderation.js loads first and may already have opened this tab (remembered, or a
+  // #referrals link) before the listener above existed: catch up.
+  if ($('modTabReferrals') && $('modTabReferrals').getAttribute('aria-selected') === 'true') document.dispatchEvent(new CustomEvent('cch:moderation-referrals'));
   // The tab's report count, with the page.
   if (sessionId) api('/api/moderation/referrals?view=reported').then(r => { if (r.ok && $('modCountReferrals')) $('modCountReferrals').textContent = (r.json.listings || []).length || ''; });
 })();

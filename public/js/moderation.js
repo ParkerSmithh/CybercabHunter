@@ -298,6 +298,7 @@
   let activeTab = 'vehicles';
   try { const saved = localStorage.getItem('moderationTab'); if (TABS.includes(saved)) activeTab = saved; } catch (e) { /* default */ }
   if (/^#social/.test(location.hash)) activeTab = 'social';
+  if (/^#referrals/.test(location.hash)) activeTab = 'referrals';   // the Referrals page's "View in moderation"
   function setTab(tab) {
     activeTab = TABS.includes(tab) ? tab : 'vehicles';
     $('modTabVehicles').setAttribute('aria-selected', String(activeTab === 'vehicles'));
