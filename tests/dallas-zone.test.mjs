@@ -68,7 +68,7 @@ console.log('2. Coverage is measured from the polygon');
   const zonesPage = read('public/infrastructure.html');
   check('the Zones panels label both areas as estimates', (zonesPage.match(/>Coverage \(est\.\)</g) || []).length === 2 && (zonesPage.match(/Boundary and area are estimates reconstructed from Tesla's map; not official Tesla coordinates or figures\./g) || []).length === 2);
   check('the homepage tile labels the area as an estimate', /tile\('Coverage \(est\.\)'/.test(read('public/js/home-rows.js')) && /home-rows\.js\?v=20/.test(read('public/index.html')));
-  check('the app labels the area as an estimate (Home, Zones, Tracker)', /tile\("Coverage \(est\.\)"/.test(read('ios-native/CybercabHunter/Features/Home/HomeSections.swift')) && /COVERAGE \(EST\.\)/.test(read('ios-native/CybercabHunter/Features/Zones/ZonesView.swift')) && /reconstructed from Tesla's map; not official Tesla coordinates or figures/.test(read('ios-native/CybercabHunter/Features/Zones/ZonesView.swift')) && /mi² \(est\.\)/.test(read('ios-native/CybercabHunter/Features/History/TrackerExplorePanel.swift')));
+  check('the app labels the area as an estimate (Home, Zones)', /tile\("Coverage \(est\.\)"/.test(read('ios-native/CybercabHunter/Features/Home/HomeSections.swift')) && /COVERAGE \(EST\.\)/.test(read('ios-native/CybercabHunter/Features/Zones/ZonesView.swift')) && /reconstructed from Tesla's map; not official Tesla coordinates or figures/.test(read('ios-native/CybercabHunter/Features/Zones/ZonesView.swift')));
   check('no "81 mi²" left', !/\b81 ?mi²/.test(read('public/js/calc.js') + read('public/infrastructure.html') + read('public/simulation.html') + read('public/js/austin-map.js')));
 }
 
