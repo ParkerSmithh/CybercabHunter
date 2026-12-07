@@ -46,7 +46,7 @@ check('tablets: tabs from 768, the menu below', [768, 820, 834, 1023].every(w =>
 
 console.log('2. Every page with the navigation');
 const pages = fs.readdirSync(ROOT + 'public').filter(f => f.endsWith('.html') && read('public/' + f).includes('id="mobileBottomNav"'));
-const NAV = ['vehicles', 'infrastructure', 'sightings', 'simulation', 'news', 'community', 'referrals'];
+const NAV = ['vehicles', 'infrastructure', 'sightings', 'simulation', 'referrals', 'news', 'community'];
 check('17 pages', pages.length === 17);
 const order = html => [...html.matchAll(/data-nav="(\w+)"/g)].map(m => m[1]).join();
 for (const f of pages) {
@@ -76,7 +76,7 @@ console.log('3. The menu (jsdom)');
   check('the current page is marked', menu.querySelector('[aria-current="page"]')?.textContent === 'News' && menu.querySelectorAll('[aria-current]').length === 1);
   btn.focus(); btn.click(); check('the button opens it', open() && btn.getAttribute('aria-label') === 'Close menu');
   key('ArrowDown'); check('Arrow Down reaches the first page', d.activeElement.textContent === 'Cars');
-  key('ArrowUp'); check('...and wraps to the last', d.activeElement.textContent === 'Referrals');
+  key('ArrowUp'); check('...and wraps to the last', d.activeElement.textContent === 'Community');
   key('Home'); check('Home is the first', d.activeElement.textContent === 'Cars');
   key('Escape'); check('Escape closes it and returns focus to the button', !open() && d.activeElement === btn);
   btn.click(); d.body.click(); check('a click outside closes it', !open());
@@ -87,7 +87,7 @@ console.log('3. The menu (jsdom)');
 console.log('4. The referral page');
 {
   const ref = read('public/referrals.html');
-  check('/referrals is its own page, with Referrals as the seventh tab, marked by the shared nav highlight', /data-nav="referrals"/.test(ref) && order(ref.slice(ref.indexOf('class="site-nav'), ref.indexOf('</nav>', ref.indexOf('class="site-nav')))) === NAV.join());
+  check('/referrals is its own page, with Referrals as the fifth tab (before News), marked by the shared nav highlight', /data-nav="referrals"/.test(ref) && order(ref.slice(ref.indexOf('class="site-nav'), ref.indexOf('</nav>', ref.indexOf('class="site-nav')))) === NAV.join());
   check('its title is just the brand; search wording lives in description and og tags', /<title>CybercabHunter<\/title>/.test(ref) && /og:title" content="Tesla Robotaxi Referral/.test(ref) && /rel="canonical" href="https:\/\/cybercabhunter.com\/referrals"/.test(ref));
   check('not inside Community or Social', !/referral/i.test(read('public/community.html').replace(/data-nav="referrals"[\s\S]*?<\/a>/g, '').replace(/href="\/referrals"/g, '')));
 }
