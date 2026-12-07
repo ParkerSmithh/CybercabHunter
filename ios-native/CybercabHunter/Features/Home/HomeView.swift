@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The native homepage, in the website's order: hero, the live stats bar,
-/// Cybercab Daily (with the Live Activity switch), Service Zones (city facts), Fleet Growth,
+/// The native homepage: hero, the live stats bar (all cities) directly below the
+/// hero buttons, Cybercab Daily (with the Live Activity switch), Service Zones (city facts), Fleet Growth,
 /// Texas DMV registrations, Ride Stats and Sightings Activity. Every number is
 /// one the server sent.
 struct HomeView: View {
@@ -20,7 +20,6 @@ struct HomeView: View {
                 // No pin and no reserved space: the doors open as the hero scrolls out
                 // (the site's flow mode, js/hero-video.js), so the stats follow the hero.
                 HomeHero(scroll: scroll)
-                TrackerExplorePanel()
                 HeadlineStats(stats: model.registry, error: model.errors["registry"])
                 if let stamp = model.registrySnapshotDate {
                     Text("Saved fleet totals · " + stamp.formatted(date: .abbreviated, time: .shortened)).font(.inter(11)).foregroundStyle(Color.chCaption)

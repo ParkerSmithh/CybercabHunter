@@ -12,21 +12,18 @@ The widget scheme already opens registry, sightings, zones, community and action
 
 | Surface | Calls | Status and D1 cost |
 | --- | --- | --- |
-| Home city facts | One hourly public `GET /api/cities` | Staging 200 and two rows uncached. Production 404 at verification. |
-| Fleet History | One hourly public `GET /api/fleet-history?city=` per selected city | Staging 200 and one row uncached. Range changes use the cached payload. |
-| Fare History | One hourly public `GET /api/fare-history?city=` per selected city | Staging 200 and one row uncached. The separate calibration endpoint is intended for Fleet ETA, not required by this screen. |
+| Home city facts, Fleet History, Fare History | Removed from the app in build 20 (Dec 2026), along with Home's `GET /api/cities` and the history requests. The website's history pages are unchanged. | No app requests. |
 | Registry, Sightings and Zones | Existing city-aware registry pages, sightings feed, cameras and zone stats | Existing routes reused. List costs vary by pagination and edge cache state. Additional app traffic was not measured. |
 | Vehicle detail | Adds one public `GET /api/robotaxi-vehicles/:id/timeline?page=` per requested page | Planned production contract. The route is absent from Worker main. A separate prototype exists on the local vehicle timeline worktree. It exposes aggregate public ride counts only. |
 | Notifications | Existing authenticated `GET/PUT /api/push/preferences` and `PUT/DELETE /api/push/device` | The city field, active production cron and staging APNs integration are pending. The legacy preference payload omits the city field. |
 
-Public city and history requests can use the three independent preview deployments only in Debug with `-dallasPreviewAPIs`. Those requests do not attach bearer sessions. Release builds use the site's normal production origin. The shared city is an on-device choice. The authenticated city preference endpoint is not used to send production account credentials to a preview.
+Public city requests can use the city preview deployment only in Debug with `-dallasPreviewAPIs`. Those requests do not attach bearer sessions. Release builds use the site's normal production origin. The shared city is an on-device choice. The authenticated city preference endpoint is not used to send production account credentials to a preview.
 
-A cold visit to all three new summary surfaces for a single city costs four underlying D1 rows if all edge caches miss. A cold visit to both histories across all three scopes plus city facts costs eight. Live app usage and timeline or per-city push costs were not available, so a daily all-user total remains unverified. No paid service or new entitlement was introduced.
+Live app usage and timeline or per-city push costs were not available, so a daily all-user total remains unverified. No paid service or new entitlement was introduced.
 
 ## Draft TestFlight notes
 
 - Switch between Austin, Dallas and All cities. The app remembers your selection.
-- Browse Fleet History and Fare History with source labels, date ranges and saved-snapshot timestamps.
 - Open a public vehicle timeline where the server provides it.
 - Pause push delivery or remove this iPhone from alerts in Notification Settings. City filtering requires the updated push backend.
 
