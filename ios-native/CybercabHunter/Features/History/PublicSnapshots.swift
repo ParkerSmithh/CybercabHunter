@@ -12,7 +12,7 @@ enum TrackerCity: String, CaseIterable, Identifiable, Sendable {
 }
 
 enum PublicSnapshotSource: String, Sendable {
-    case cities, fleet, fares, site
+    case cities, site
 
     func client(_ api: APIClient) -> APIClient {
         #if DEBUG
@@ -20,8 +20,6 @@ enum PublicSnapshotSource: String, Sendable {
             let alias: String?
             switch self {
             case .cities: alias = "codex-cities"
-            case .fleet: alias = "codex-history"
-            case .fares: alias = "fares"
             case .site: alias = nil
             }
             if let alias, let url = URL(string: "https://\(alias)-cybercabhunter.contactjoeclos.workers.dev") {
@@ -83,19 +81,4 @@ actor PublicSnapshotCache {
             return PublicSnapshot(value: value, fetchedAt: stored.fetchedAt, cached: true)
         }
     }
-}
-
-struct TrackerCityList: Decodable, Sendable {
-    let cities: [TrackerCityFacts]
-}
-
-struct TrackerCityFacts: Decodable, Sendable {
-    struct Hours: Decodable, Sendable { let allDay: Bool; let open: String; let close: String }
-    struct Zone: Decodable, Sendable { let squareMiles: Int; let inServiceSince: String; let hours: Hours }
-    struct Stats: Decodable, Sendable { let registry: Int; let cybercabSince: String? }
-    let key: String
-    let name: String
-    let zone: Zone
-    let stats: Stats?
-    let cybercabSince: String?
 }
