@@ -36,6 +36,17 @@
     } catch (e) { render(null); }
   }
 
+  // Same height as Cybercab Daily from 1024 px (the two cards no longer share a grid:
+  // this one sits after Service Zones). Layout only, no requests; follows Daily as its
+  // figures load and the window resizes. Below 1024 px each card takes its own height.
+  const daily = document.getElementById('cybercabDaily');
+  const wide = window.matchMedia ? matchMedia('(min-width: 1024px)') : null;
+  const match = () => { card.style.minHeight = daily && wide && wide.matches ? daily.getBoundingClientRect().height + 'px' : ''; };
+  if (daily && wide && 'ResizeObserver' in window) {
+    new ResizeObserver(match).observe(daily);
+    if (wide.addEventListener) wide.addEventListener('change', match);
+  }
+
   if (!('IntersectionObserver' in window)) { load(); return; }
   const io = new IntersectionObserver(entries => {
     if (!entries.some(e => e.isIntersecting)) return;
