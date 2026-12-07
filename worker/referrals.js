@@ -26,6 +26,11 @@
 //     passes, or a moderator ends it. Anti-spam limits are hourly/daily.
 //   - Submissions need the program to be active AND submissions enabled
 //     (referral_settings 'program'); before Tesla launches, both are off.
+//     One narrow exception, moderator early access: while the program is
+//     awaiting launch, a moderator (users.role, read on every request; never a
+//     client flag) may post, edit and replace their OWN listing under every rule
+//     below. Not when paused or ended, and not when an active program has
+//     submissions switched off. See postingAccess().
 //   - A link is accepted only on an allowed domain (empty until Tesla's real
 //     domain is known), https, no credentials; tracking (utm_*) parameters are
 //     dropped, every other parameter kept. A code and a link in one listing must
@@ -124,6 +129,14 @@ function safeHttps(u) {
   try { const x = new URL(String(u)); return x.protocol === 'https:' && !x.username && !x.password ? x.toString() : null; } catch (e) { return null; }
 }
 export const submissionsOpen = s => s.status === 'active' && s.submissions_enabled === true;
+// Who may post or edit right now: 'public' when submissions are open to everyone;
+// 'moderator_early' for a moderator before launch (awaiting_launch only); else null.
+// `who` is the server's viewer() (role read from users), never anything the client sent.
+export function postingAccess(settings, who) {
+  if (submissionsOpen(settings)) return 'public';
+  if (who && who.moderator === true && settings.status === 'awaiting_launch') return 'moderator_early';
+  return null;
+}
 
 async function readSettings(sql) {
   const rows = (await sql.prepare(`SELECT key, value FROM referral_settings WHERE key IN ('program', 'stats')`).all()).results || [];
@@ -385,13 +398,16 @@ export async function apiMyReferral(request, env) {
   ]);
   const blocked = !!(contributor && Number(contributor.posting_blocked) === 1);
   const listing = row ? listingJson(row) : null;
+  const access = postingAccess(settings, me);
   return Response.json({
     signed_in: true,
     listing,
     blocked,
     submissions_open: submissionsOpen(settings),
-    can_submit: submissionsOpen(settings) && !blocked && (!listing || listing.status === 'expired'),
-    can_edit: submissionsOpen(settings) && !blocked && !!listing && listing.status === 'active',
+    // Moderator early access: only this account's own listing, before launch.
+    early_access: access === 'moderator_early',
+    can_submit: !!access && !blocked && (!listing || listing.status === 'expired'),
+    can_edit: !!access && !blocked && !!listing && listing.status === 'active',
     can_delete: !!listing,
     moderator: me.moderator
   }, { headers: NO_STORE });
@@ -413,7 +429,8 @@ export async function apiCreateReferral(request, env, { now = Date.now() } = {})
   if (!me) return unauthenticated();
   const sql = env.cybercabhunter_db;
   const { settings } = await readSettings(sql);
-  if (!submissionsOpen(settings)) return fail('submissions_closed', 403, { program_status: settings.status });
+  const access = postingAccess(settings, me);
+  if (!access) return fail('submissions_closed', 403, { program_status: settings.status });
   const contributor = await sql.prepare(`SELECT posting_blocked FROM referral_contributors WHERE user_id = ?`).bind(me.id).first();
   if (contributor && Number(contributor.posting_blocked) === 1) return fail('posting_blocked', 403);
   const parsed = readListing(await readBody(request), settings);
@@ -437,7 +454,7 @@ export async function apiCreateReferral(request, env, { now = Date.now() } = {})
     sql.prepare(`INSERT INTO referral_listings (id, user_id, code, code_norm, link, link_norm, city, expires_on, status, rank_key, since_at, created_at)
       SELECT ?, ?, ?, ?, ?, ?, ?, ?, 'active', c.rank_key, c.first_listed_at, ? FROM referral_contributors c WHERE c.user_id = ?`)
       .bind(id, me.id, L.code, L.code_norm, L.link, L.link_norm, L.city, L.expires_on, at, me.id),
-    event(sql, { listing: id, user: me.id, actor: me.id, action: 'created', detail: { code: L.code, link: L.link }, at })
+    event(sql, { listing: id, user: me.id, actor: me.id, action: 'created', detail: { code: L.code, link: L.link, ...(access === 'moderator_early' ? { early_access: true } : {}) }, at })
   );
   try { await sql.batch(statements); } catch (e) {
     const u = uniqueError(e);
@@ -454,7 +471,8 @@ export async function apiUpdateReferral(request, env, { now = Date.now() } = {})
   if (!me) return unauthenticated();
   const sql = env.cybercabhunter_db;
   const { settings } = await readSettings(sql);
-  if (!submissionsOpen(settings)) return fail('submissions_closed', 403, { program_status: settings.status });
+  const access = postingAccess(settings, me);
+  if (!access) return fail('submissions_closed', 403, { program_status: settings.status });
   const contributor = await sql.prepare(`SELECT posting_blocked FROM referral_contributors WHERE user_id = ?`).bind(me.id).first();
   if (contributor && Number(contributor.posting_blocked) === 1) return fail('posting_blocked', 403);
   const current = await myActive(sql, me.id);
@@ -470,7 +488,7 @@ export async function apiUpdateReferral(request, env, { now = Date.now() } = {})
     const [res] = await sql.batch([
       sql.prepare(`UPDATE referral_listings SET code = ?, code_norm = ?, link = ?, link_norm = ?, city = ?, expires_on = ?, updated_at = ? WHERE id = ? AND user_id = ? AND status = 'active'`)
         .bind(L.code, L.code_norm, L.link, L.link_norm, L.city, L.expires_on, at, current.id, me.id),
-      event(sql, { listing: current.id, user: me.id, actor: me.id, action: 'edited', detail: { from: { code: current.code, link: current.link }, to: { code: L.code, link: L.link } }, at })
+      event(sql, { listing: current.id, user: me.id, actor: me.id, action: 'edited', detail: { from: { code: current.code, link: current.link }, to: { code: L.code, link: L.link }, ...(access === 'moderator_early' ? { early_access: true } : {}) }, at })
     ]);
     if (!res || !res.meta || !res.meta.changes) return fail('no_active_referral', 404);
   } catch (e) {
