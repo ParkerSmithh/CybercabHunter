@@ -1,0 +1,7 @@
+1280x800: heading 80–608 (font 97.28px, width 5.427em); car 702–1215; heading→car gap 94px; other text gap 143px; photo box 284–1280 × 664; scale 0.65×; 100% of photo on screen; whole car true; overflow false
+1440x900: heading 160–703 (font 100px, width 5.427em); car 857–1375; heading→car gap 155px; other text gap 219px; photo box 437–1440 × 669; scale 0.65×; 100% of photo on screen; whole car true; overflow false
+1512x982: heading 196–739 (font 100px, width 5.427em); car 902–1444; heading→car gap 164px; other text gap 228px; photo box 462–1512 × 700; scale 0.68×; 100% of photo on screen; whole car true; overflow false
+1728x1117: heading 304–847 (font 100px, width 5.427em); car 1118–1660; heading→car gap 272px; other text gap 336px; photo box 678–1728 × 700; scale 0.68×; 100% of photo on screen; whole car true; overflow false
+1920x1080: heading 400–943 (font 100px, width 5.427em); car 1230–1772; heading→car gap 288px; other text gap 352px; photo box 790–1840 × 700; scale 0.68×; 100% of photo on screen; whole car true; overflow false
+2560x1440: heading 720–1263 (font 100px, width 5.427em); car 1411–2076; heading→car gap 148px; other text gap 213px; photo box 870–2160 × 860; scale 0.84×; 100% of photo on screen; whole car true; overflow false
+3440x1440: heading 1160–1703 (font 100px, width 5.427em); car 1851–2516; heading→car gap 148px; other text gap 213px; photo box 1310–2600 × 860; scale 0.84×; 100% of photo on screen; whole car true; overflow false

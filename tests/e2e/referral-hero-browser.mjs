@@ -41,13 +41,13 @@ const measure = page => page.evaluate(() => {
 
 // Includes sizes around 1024×768 and zoom/scaling equivalents (as the CSS viewports they
 // produce): 1366×768 at 125% = 1093×614, 1280×800 at 120% zoom = 1067×667.
-for (const [w, h] of [[1280, 800], [1440, 900], [1512, 982], [1728, 1117], [1920, 1080], [2560, 1440], [3440, 1440], [1024, 768], [1024, 1000], [1060, 795], [1093, 614], [1067, 667], [1180, 820]]) {
+for (const [w, h] of [[1280, 800], [1440, 900], [1512, 982], [1728, 1117], [1920, 1080], [2560, 1440], [3440, 1440], [1024, 768], [1024, 1000], [1060, 795], [1093, 614], [1067, 667], [1180, 820], [1366, 768], [1309, 818], [1600, 1000]]) {
   const ctx = await newContext(browser, { origin, width: w, height: h });
   const page = await ctx.newPage();
   await page.goto(origin + '/referrals.html', { waitUntil: 'networkidle' });
   await page.waitForFunction(() => { const i = document.querySelector('.ref-hero-img'); return i.complete && i.naturalWidth > 0; });
   const m = await measure(page);
-  check(`${w}×${h}: the heading stays clear of the Cybercab (gap ${Math.round(m.gap)} px)`, m.gap >= (w >= 1280 ? 60 : 0));
+  check(w >= 1280 ? `${w}×${h}: the Cybercab sits 40–70 px after the heading (gap ${Math.round(m.gap)} px)` : `${w}×${h}: the heading stays clear of the Cybercab (gap ${Math.round(m.gap)} px)`, w >= 1280 ? m.gap >= 40 && m.gap <= 70 : m.gap >= 0);
   check(`${w}×${h}: the rest of the hero text stays clear of the car too (gap ${Math.round(m.textGap)} px)`, m.textGap >= 0);
   check(`${w}×${h}: the whole car is on screen`, m.whole);
   // 1024–1279 landscape: the photo sits 5% further right (street beyond the car's rear).
