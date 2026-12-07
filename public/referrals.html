@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="css/style.css?v=80">
 <link rel="stylesheet" href="css/brand-type.css?v=5">
 <link rel="stylesheet" href="css/site-nav.css?v=3">
-<link rel="stylesheet" href="css/referrals.css?v=5">
+<link rel="stylesheet" href="css/referrals.css?v=6">
 <script src="/js/cities.js?v=5"></script>
 </head>
 <body class="bg-void text-slate-100 font-body">
@@ -198,6 +198,9 @@
       </div>
     </div>
     <p class="ref-disclosure">Contributors may receive benefits when their referrals are used. A listing only passed CybercabHunter's format check; it is not verified by Tesla and may not work. Copies and clicks are not tracked or counted as referrals.</p>
+    <!-- Before launch, if anyone listed early (moderator early access): these are community
+         listings, not a sign that Tesla's program has launched. js/referrals.js shows it. -->
+    <p class="ref-prelaunch hidden" id="refPrelaunch"><strong>Shared before Tesla's launch.</strong> Tesla hasn't officially launched a Robotaxi referral program. These referrals were listed early by the community; Tesla's terms, rewards and eligibility aren't confirmed, and a referral may not work until the program launches.</p>
     <div class="ref-cards" id="refCards" aria-live="polite"></div>
     <div class="ref-empty hidden" id="refEmpty"></div>
     <div class="ref-more"><button type="button" class="ref-btn ref-btn-ghost hidden" id="refMore">Load more</button></div>
@@ -217,6 +220,7 @@
   <dialog class="ref-dialog" id="refFormDialog" aria-labelledby="refFormTitle">
     <form method="dialog" id="refForm" novalidate>
       <h2 class="ref-h2" id="refFormTitle">POST YOUR REFERRAL</h2>
+      <div class="ref-early hidden" id="refFormEarly"></div>
       <p class="ref-muted">Enter your referral code, your official Tesla referral link, or both if they are the same referral.</p>
       <label class="ref-field"><span>Referral code</span><input id="refFormCode" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"><small id="refCodeHint"></small></label>
       <label class="ref-field"><span>Official Tesla referral link</span><input id="refFormLink" name="link" type="url" inputmode="url" autocomplete="off" spellcheck="false" maxlength="500" placeholder="https://"><small id="refLinkHint"></small></label>
@@ -459,7 +463,7 @@
 <script>
   CCC.init();
 </script>
-<script src="js/referrals.js?v=4"></script>
+<script src="js/referrals.js?v=5"></script>
 <script src="/vendor/gsap-3.13.0.min.js" defer></script>
 <script src="/vendor/ScrollTrigger-3.13.0.min.js" defer></script>
 <script src="js/animated-content.js?v=1" defer></script>
