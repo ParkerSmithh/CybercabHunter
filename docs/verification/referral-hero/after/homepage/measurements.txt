@@ -1,0 +1,8 @@
+1280x800: Daily 1120x178.0 at y 868; Referrals 1120x178.0 at y 1894; Service Zones y 1046-1894; cards 1; card image false; gold image requests 0; program requests 1
+1440x900: Daily 1120x178.0 at y 868; Referrals 1120x178.0 at y 1894; Service Zones y 1046-1894; cards 1; card image false; gold image requests 0; program requests 1
+1920x1080: Daily 1120x178.0 at y 868; Referrals 1120x178.0 at y 1894; Service Zones y 1046-1894; cards 1; card image false; gold image requests 0; program requests 1
+3440x1440: Daily 1120x178.0 at y 868; Referrals 1120x178.0 at y 1894; Service Zones y 1046-1894; cards 1; card image false; gold image requests 0; program requests 1
+1024x768: Daily 944x202.2 at y 868; Referrals 944x202.2 at y 2018; Service Zones y 1070-2018; cards 1; card image false; gold image requests 0; program requests 1
+768x1024: Daily 720x247.8 at y 868; Referrals 720x248.2 at y 2372; Service Zones y 1115-2372; cards 1; card image false; gold image requests 0; program requests 1
+820x1180: Daily 772x247.8 at y 868; Referrals 772x248.2 at y 2401; Service Zones y 1115-2401; cards 1; card image false; gold image requests 0; program requests 1
+390x844: Daily 342x193.5 at y 788; Referrals 342x282.8 at y 2084; Service Zones y 981-2084; cards 1; card image false; gold image requests 0; program requests 1

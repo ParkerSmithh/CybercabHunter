@@ -1,81 +1,76 @@
-/* Homepage Robotaxi Referrals card (index.html #homeReferrals, js/home-referrals.js).
-   Built on the same .service-banner as Cybercab Daily (css/style.css: the dark card,
-   gold edge and glow, the eyebrow and headline), with Daily's columns: the text, then
-   three short points where Daily has its figures, then the Cybercab and the button
-   where Daily has its car. */
+/* Homepage Robotaxi Referrals card (index.html #homeReferrals, js/home-referrals.js),
+   directly after the Service Zones section. Built on the same .service-banner as
+   Cybercab Daily (css/style.css: the dark card, gold edge and glow, the eyebrow and
+   headline). No image: the status, heading, description and button on the left, the
+   three points on the right. From 1024 px it is as tall as Daily (js/home-referrals.js
+   sets min-height from Daily's height), and both cards share the page's container
+   width, so they match. */
 
-/* Daily and Referrals in one grid: equal rows from 1024 px (the same size side by
-   side in the stack); below that each card takes its own height. */
-.home-card-stack{display:grid;gap:16px}
-@media(min-width:1024px){.home-card-stack{grid-auto-rows:1fr}}
-@media(max-width:639px){.home-card-stack{gap:12px}}
-
-#homeReferrals{grid-template-columns:minmax(0,1.15fr) minmax(0,1.45fr) 220px;gap:24px 28px;font-family:Inter,sans-serif}
-#homeReferrals .sb-headline{display:flex;align-items:center;gap:10px}
-#homeReferrals .hr-title-icon{width:20px;height:20px;flex-shrink:0;color:rgb(var(--gold-ink))}
-#homeReferrals .hr-sub{margin-top:6px;font-size:13px;line-height:1.45;color:rgb(var(--n-300, 203 213 225))}
-#homeReferrals .hr-note{margin-top:6px;font-size:11px;line-height:1.4;color:rgb(var(--n-400));min-height:1.4em}
+#homeReferrals{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:20px 40px; font-family:Inter,sans-serif}
+#homeReferrals .sb-eyebrow{line-height:1.2}
+#homeReferrals .sb-headline{display:flex; align-items:center; gap:10px; margin-top:3px}
+#homeReferrals .hr-title-icon{width:20px; height:20px; flex-shrink:0; color:rgb(var(--gold-ink))}
+#homeReferrals .hr-sub{margin-top:3px; max-width:60ch; font-size:13px; line-height:1.35; color:rgb(var(--n-300, 203 213 225))}
 
 /* The status: the program's own (moderation settings), not a claim of ours. */
 #homeReferrals .hr-status{color:rgb(var(--n-400))}
-#homeReferrals .hr-dot{position:relative;width:10px;height:10px;flex-shrink:0;border-radius:50%;background:rgb(var(--n-500))}
+#homeReferrals .hr-dot{position:relative; width:10px; height:10px; flex-shrink:0; border-radius:50%; background:rgb(var(--n-500))}
 #homeReferrals[data-status="awaiting_launch"] .hr-status{color:rgb(var(--gold-ink))}
-#homeReferrals[data-status="awaiting_launch"] .hr-dot{background:rgb(var(--gold));animation:hr-pulse 2.4s ease-out infinite}
+#homeReferrals[data-status="awaiting_launch"] .hr-dot{background:rgb(var(--gold)); animation:hr-pulse 2.4s ease-out infinite}
 #homeReferrals[data-status="active"] .hr-status{color:#6ee7b7}
 #homeReferrals[data-status="active"] .hr-dot{background:#34d399}
 #homeReferrals[data-status="paused"] .hr-status{color:#fbbf24}
 #homeReferrals[data-status="paused"] .hr-dot{background:#f59e0b}
 #homeReferrals[data-status="ended"] .hr-dot{background:rgb(var(--danger))}
-@keyframes hr-pulse{0%{box-shadow:0 0 0 0 rgb(var(--gold) / .55)}70%{box-shadow:0 0 0 9px rgb(var(--gold) / 0)}100%{box-shadow:0 0 0 0 rgb(var(--gold) / 0)}}
+@keyframes hr-pulse{0%{box-shadow:0 0 0 0 rgb(var(--gold) / .55)} 70%{box-shadow:0 0 0 9px rgb(var(--gold) / 0)} 100%{box-shadow:0 0 0 0 rgb(var(--gold) / 0)}}
 
-/* The three points: Daily's figure columns, words instead of numbers. */
-#homeReferrals .hr-points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}
-#homeReferrals .hr-points li{display:flex;flex-direction:column;gap:6px;min-width:0;padding-left:16px;border-left:1px solid rgb(var(--gold) / .18)}
-#homeReferrals .hr-point-label{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;line-height:1.3;letter-spacing:.06em;text-transform:uppercase;color:rgb(var(--gold-ink))}
-#homeReferrals .hr-point-label svg{width:15px;height:15px;flex-shrink:0}
-#homeReferrals .hr-point-text{font-size:14px;font-weight:600;line-height:1.35;color:rgb(var(--ink))}
-
-/* The Cybercab behind the button, fading into the card on its left. */
-#homeReferrals .hr-cta{position:relative;align-self:stretch;display:flex;align-items:center;justify-content:center;min-height:100%;margin:-20px -24px -20px 0;padding:0 24px 0 0}
-#homeReferrals .hr-car{position:absolute;right:-6px;bottom:4px;width:230px;height:auto;pointer-events:none;opacity:.55;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 45%);mask-image:linear-gradient(to right,transparent 0,#000 45%);filter:drop-shadow(0 10px 14px rgb(0 0 0 / .5))}
-#homeReferrals .hr-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font-size:14px;font-weight:700;white-space:nowrap;color:#1a1204;background:linear-gradient(90deg,rgb(var(--gold-soft)),rgb(var(--gold)));box-shadow:0 10px 24px -12px rgb(0 0 0 / .8),0 0 0 1px rgb(var(--gold) / .4);transition:filter var(--t-fast,.15s) ease,transform var(--t-fast,.15s) ease}
-#homeReferrals .hr-btn svg{width:16px;height:16px}
+/* The button with the submissions note beside it. */
+#homeReferrals .hr-actions{display:flex; align-items:center; flex-wrap:wrap; gap:6px 14px; margin-top:9px}
+#homeReferrals .hr-note{font-size:11px; line-height:1.4; color:rgb(var(--n-400))}
+#homeReferrals .hr-note:empty{display:none}
+#homeReferrals .hr-btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:0 18px; border-radius:10px; font-size:14px; font-weight:700; white-space:nowrap; color:#1a1204; background:linear-gradient(90deg,rgb(var(--gold-soft)),rgb(var(--gold))); box-shadow:0 10px 24px -12px rgb(0 0 0 / .8),0 0 0 1px rgb(var(--gold) / .4); transition:filter var(--t-fast,.15s) ease,transform var(--t-fast,.15s) ease}
+#homeReferrals .hr-btn svg{width:16px; height:16px}
 #homeReferrals .hr-btn:hover{filter:brightness(1.06)}
 #homeReferrals .hr-btn:active{transform:scale(.97)}
-#homeReferrals .hr-btn:focus-visible{outline:2px solid rgb(var(--gold));outline-offset:3px}
+#homeReferrals .hr-btn:focus-visible{outline:2px solid rgb(var(--gold)); outline-offset:3px}
+
+/* The three points: Daily's figure columns, words instead of numbers. */
+#homeReferrals .hr-points{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:0; padding:0; list-style:none}
+#homeReferrals .hr-points li{display:flex; flex-direction:column; gap:6px; min-width:0; padding-left:16px; border-left:1px solid rgb(var(--gold) / .18)}
+#homeReferrals .hr-point-label{display:flex; align-items:center; gap:6px; font-size:11px; font-weight:600; line-height:1.3; letter-spacing:.06em; text-transform:uppercase; color:rgb(var(--gold-ink))}
+#homeReferrals .hr-point-label svg{width:15px; height:15px; flex-shrink:0}
+#homeReferrals .hr-point-text{font-size:14px; font-weight:600; line-height:1.35; color:rgb(var(--ink))}
 
 @media(max-width:1200px) and (min-width:1024px){
-  #homeReferrals{grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) 180px;gap:20px}
+  #homeReferrals{gap:20px 28px}
   #homeReferrals .hr-points{gap:10px}
   #homeReferrals .hr-points li{padding-left:10px}
-  #homeReferrals .hr-car{width:190px}
 }
-/* Tablets: the text beside the button, the three points in a row below
-   (style.css puts .sb-day on a row of its own), as Daily does. */
+/* Tablets: the text, then the three points in a row below (style.css puts .sb-day on a
+   row of its own), as Daily does. Each card its own height. */
 @media(max-width:1023px){
-  #homeReferrals{grid-template-columns:minmax(0,1fr) 200px;gap:16px 20px;min-height:0}
-  #homeReferrals .hr-cta{margin:-16px -24px 0 0;min-height:120px}
-  #homeReferrals .hr-car{width:200px}
+  #homeReferrals{grid-template-columns:minmax(0,1fr); gap:16px; min-height:0}
 }
-/* Phones: the text across the card with a small car fading in at its top right, the
-   three points in one row, then the button across the card. No forced height. */
+/* Phones: the same order, compact; the button across the card. */
 @media(max-width:639px){
-  #homeReferrals{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px 14px;min-height:0}
-  #homeReferrals .sb-main{padding-right:76px}
-  #homeReferrals .sb-eyebrow{font-size:10px;gap:6px}
-  #homeReferrals .hr-dot{width:8px;height:8px}
-  #homeReferrals .sb-headline{margin-top:4px;font-size:16px;gap:7px}
-  #homeReferrals .hr-title-icon{width:16px;height:16px}
-  #homeReferrals .hr-sub{margin-top:3px;font-size:12.5px;line-height:1.35}
-  #homeReferrals .hr-note{margin-top:4px}
-  #homeReferrals .hr-cta{display:contents}
-  #homeReferrals .hr-car{position:absolute;top:10px;right:-14px;bottom:auto;width:118px;opacity:.85;z-index:0;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 40%);mask-image:linear-gradient(to right,transparent 0,#000 40%)}
-  #homeReferrals .hr-points{grid-column:1 / -1;grid-row:2;gap:0}
-  #homeReferrals .hr-points li{gap:3px;padding:0 8px;border-left:1px solid rgb(var(--gold) / .16)}
-  #homeReferrals .hr-points li:first-child{padding-left:0;border-left:0}
-  #homeReferrals .hr-point-label{font-size:10px;letter-spacing:.04em}
+  #homeReferrals{gap:12px; padding:14px 16px}
+  #homeReferrals .sb-eyebrow{font-size:10px; gap:6px}
+  #homeReferrals .hr-dot{width:8px; height:8px}
+  #homeReferrals .sb-headline{font-size:16px; gap:7px}
+  #homeReferrals .hr-title-icon{width:16px; height:16px}
+  #homeReferrals .hr-sub{margin-top:3px; font-size:12.5px; line-height:1.35}
+  #homeReferrals .hr-actions{flex-direction:column; align-items:stretch; gap:6px; margin-top:10px}
+  #homeReferrals .hr-btn{width:100%}
+  #homeReferrals .hr-note{text-align:center}
+  #homeReferrals .hr-points{gap:0}
+  #homeReferrals .hr-points li{gap:3px; padding:0 8px; border-left:1px solid rgb(var(--gold) / .16)}
+  #homeReferrals .hr-points li:first-child{padding-left:0; border-left:0}
+  #homeReferrals .hr-point-label{font-size:10px; letter-spacing:.04em}
   #homeReferrals .hr-point-label svg{display:none}
-  #homeReferrals .hr-point-text{font-size:12px;font-weight:500;line-height:1.3}
-  #homeReferrals .hr-btn{grid-column:1 / -1;grid-row:3;width:100%}
+  #homeReferrals .hr-point-text{font-size:12px; font-weight:500; line-height:1.3}
 }
+/* Light theme: the site's #FAE030 text gold is about 1.3:1 on this white card, so the
+   card's gold text (status, point labels, title icon) uses a deep gold here, about 5:1
+   (WCAG AA). Scoped to this card; the dark theme keeps the bright gold. */
+:root[data-theme="light"] #homeReferrals{--gold-ink:138 101 0}
 @media (prefers-reduced-motion: reduce){#homeReferrals .hr-dot{animation:none}}

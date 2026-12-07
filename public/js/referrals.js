@@ -331,8 +331,8 @@
     if (next) next.focus();
     if (state.mine && state.mine.listing && state.mine.listing.id === job.r.id) loadMine();
   }
-  // An empty directory: the gold Cybercab on an open road, and what happens next.
-  const EMPTY_ART = '<div class="ref-empty-art" aria-hidden="true"><span class="ref-empty-road"></span><img src="images/referrals/cybercab-gold-360.webp" srcset="images/referrals/cybercab-gold-360.webp 1x, images/referrals/cybercab-gold-720.webp 2x" width="360" height="199" alt="" loading="lazy" decoding="async"></div>';
+  // An empty directory: the Cybercab (CybercabFlipped.png, as WebP) on an open road, and what happens next.
+  const EMPTY_ART = '<div class="ref-empty-art" aria-hidden="true"><span class="ref-empty-road"></span><img src="images/referrals/cybercab-flipped-300.webp" srcset="images/referrals/cybercab-flipped-300.webp 300w, images/referrals/cybercab-flipped-525.webp 525w" sizes="(max-width:374px) 80vw, 300px" width="525" height="248" alt="" loading="lazy" decoding="async"></div>';
   function emptyState() {
     const p = state.program;
     const e = $('refEmpty');
