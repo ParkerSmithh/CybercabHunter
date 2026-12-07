@@ -10,11 +10,34 @@
    is never upscaled or cropped to a slice on wide screens. It sits at the right: at the
    viewport edge up to 1760 px, then at the edge of a centred 1760 px stage (ultrawide),
    its left edge fading into the black, so the car stays clear of the heading. */
-.ref-hero{--ref-hero-edge:max(0px, calc((100% - 1760px) / 2)); position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:flex-end; min-height:clamp(540px, 74vh, 700px); padding:120px 0 104px; background:#07080a;}
+.ref-hero{--ref-hero-edge:max(0px, calc((100% - 1760px) / 2)); --ref-title-fs:clamp(3rem, 7.6vw, 6.25rem); position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:flex-end; min-height:clamp(540px, 74vh, 700px); padding:120px 0 104px; background:#07080a;}
 .ref-hero-img{position:absolute; top:0; bottom:0; left:auto; right:var(--ref-hero-edge); z-index:-2; width:auto; height:100%; max-width:none; aspect-ratio:1600 / 1067; object-fit:cover; object-position:100% 50%; -webkit-mask-image:linear-gradient(to right, transparent 0, #000 32%); mask-image:linear-gradient(to right, transparent 0, #000 32%); animation:ref-hero-in 1.6s var(--ease) both;}
 /* Large, tall screens (2560×1440, 3440×1440): a taller hero, so the photo has presence without upscaling. */
 @media (min-width:1760px) and (min-height:1000px){ .ref-hero{min-height:clamp(700px, 62vh, 860px);} }
 @media (min-width:1760px){ .ref-hero-img{-webkit-mask-image:linear-gradient(to right, transparent 0, #000 32%, #000 86%, transparent 100%); mask-image:linear-gradient(to right, transparent 0, #000 32%, #000 86%, transparent 100%);} }
+/* Laptops and up (1280 px+): the photo is placed by its car, not by the screen edge, so
+   the Cybercab sits a steady ~56 px after the heading at every width (it drifted 94-288 px
+   away). --ref-car-x is where the car's nose goes: the text column's left edge (as .ref-wrap
+   places it), plus the heading's width (5.43 em of its own font size), plus the gap. The
+   photo's left edge is 42% of its width before that (where the nose is in the file); its
+   scale is unchanged (still the hero's height). The photo's dark street fades in behind
+   the heading, and its right edge (past the car's rear at 93.5%) fades into a blurred
+   continuation of itself (::before), so there is no hard edge on any width. */
+@media (min-width:1280px){
+  .ref-hero{--ref-car-x:calc(max(40px, 50% - 560px) + 5.43 * var(--ref-title-fs) + 56px);}
+  .ref-hero-img{left:var(--ref-car-x); right:auto; translate:-42% 0;
+    -webkit-mask-image:linear-gradient(to right, transparent 0, rgb(0 0 0 / .18) 10%, rgb(0 0 0 / .5) 21%, rgb(0 0 0 / .84) 31%, #000 39%, #000 90%, rgb(0 0 0 / .8) 93.5%, rgb(0 0 0 / .4) 97%, transparent 100%);
+    mask-image:linear-gradient(to right, transparent 0, rgb(0 0 0 / .18) 10%, rgb(0 0 0 / .5) 21%, rgb(0 0 0 / .84) 31%, #000 39%, #000 90%, rgb(0 0 0 / .8) 93.5%, rgb(0 0 0 / .4) 97%, transparent 100%);}
+  /* Behind the photo: the same file (already loaded at these widths, so no extra request),
+     heavily blurred and darkened, stretched a little past the photo's right edge, so the
+     street lights fade out softly instead of stopping at a line. */
+  .ref-hero::before{content:''; position:absolute; top:0; bottom:0; left:var(--ref-car-x); z-index:-3; height:100%; aspect-ratio:1600 / 1067; translate:-42% 0; transform:scaleX(1.5); transform-origin:42% 50%; background:url(../images/referrals/robotaxi-night-1600.webp) center / cover no-repeat; filter:blur(32px) brightness(.85) saturate(1.1); pointer-events:none;
+    -webkit-mask-image:linear-gradient(to right, transparent 30%, #000 55%, #000 66%, rgb(0 0 0 / .45) 84%, transparent 100%); mask-image:linear-gradient(to right, transparent 30%, #000 55%, #000 66%, rgb(0 0 0 / .45) 84%, transparent 100%);}
+  .ref-hero-scrim{background:
+    linear-gradient(90deg, rgb(7 8 10 / .92) 0, rgb(7 8 10 / .8) calc(var(--ref-car-x) - 420px), rgb(7 8 10 / .4) calc(var(--ref-car-x) - 110px), rgb(7 8 10 / .1) calc(var(--ref-car-x) - 10px), rgb(7 8 10 / 0) calc(var(--ref-car-x) + 120px)),   /* behind the text, clearing at the car's nose */
+    linear-gradient(to top, rgb(var(--bg)) 0%, rgb(var(--bg) / 0) 26%),
+    radial-gradient(60% 50% at 18% 70%, rgb(250 224 48 / .08), transparent 70%);}
+}
 @keyframes ref-hero-in{from{opacity:0; transform:scale(1.05);} to{opacity:1; transform:none;}}
 .ref-hero-scrim{position:absolute; inset:0; z-index:-1; background:
   linear-gradient(90deg, rgb(7 8 10 / .92) 0, rgb(7 8 10 / .78) calc(50% - 260px), rgb(7 8 10 / .28) calc(50% + 40px), rgb(7 8 10 / 0) calc(50% + 220px)),   /* behind the text column, whatever the screen width */
@@ -22,7 +45,7 @@
   radial-gradient(60% 50% at 18% 70%, rgb(250 224 48 / .08), transparent 70%);}
 .ref-hero-inner{position:relative; width:100%;}
 .ref-eyebrow{font-size:12px; font-weight:650; letter-spacing:.22em; text-transform:uppercase; color:#FAE030;}
-.ref-title{margin-top:14px; font-family:var(--type-display); font-weight:800; font-size:clamp(3rem, 7.6vw, 6.25rem); line-height:.9; letter-spacing:-.04em; color:#fff; font-stretch:condensed; text-wrap:balance;}
+.ref-title{margin-top:14px; font-family:var(--type-display); font-weight:800; font-size:var(--ref-title-fs); line-height:.9; letter-spacing:-.04em; color:#fff; font-stretch:condensed; text-wrap:balance;}
 .ref-sub{margin-top:18px; max-width:34rem; font-size:1.08rem; line-height:1.6; color:rgb(255 255 255 / .78);}
 .ref-status{display:inline-flex; align-items:center; gap:10px; margin-top:24px; padding:8px 14px; border-radius:999px; border:1px solid rgb(255 255 255 / .16); background:rgb(255 255 255 / .06); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); font-size:12px; font-weight:700; letter-spacing:.12em; color:#fff;}
 .ref-status-dot{width:8px; height:8px; border-radius:50%; background:rgb(148 163 184);}
@@ -40,7 +63,7 @@
    (the car's rear stays on screen) and a narrower paragraph, so text ends before the car. */
 @media (min-width:1024px) and (max-width:1279.98px) and (orientation:landscape){ .ref-hero-img{translate:5% 0;} .ref-sub{max-width:min(34rem, 40vw);} }
 /* Short landscape windows from 1024 px (below that the hero stacks): a smaller heading. */
-@media (max-height:500px) and (orientation:landscape) and (min-width:768px){ .ref-title{font-size:clamp(2.4rem, 6vw, 3.4rem);} }
+@media (max-height:500px) and (orientation:landscape) and (min-width:768px){ .ref-hero{--ref-title-fs:clamp(2.4rem, 6vw, 3.4rem);} }
 /* Under 1024 px wide (phones either way up, small landscape windows such as 1024×768 at
    110% zoom), and portrait tablets: too narrow for the text beside the car, so the photo
    sits above the text. */
