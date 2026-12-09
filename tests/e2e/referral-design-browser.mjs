@@ -133,11 +133,19 @@ const results = [];
   check('hero: AWAITING OFFICIAL LAUNCH', (await p.textContent('#refStatusLabel')) === 'AWAITING OFFICIAL LAUNCH');
   check('hero image loads', await p.$eval('.ref-hero-img', i => i.complete && i.naturalWidth > 0));
   check('hero image has alternative text', ((await p.getAttribute('.ref-hero-img', 'alt')) || '').length > 10);
-  check('before launch the hero offers status and how it works', (await p.textContent('#refHeroPrimary')) === 'See program status' && (await p.getAttribute('#refHeroPrimary', 'href')) === '#refProgram' && (await p.textContent('#refHeroSecondary')) === 'How it works');
-  const track = await p.$$eval('#refTrack li', ls => ls.map(l => l.dataset.state));
-  check('track: directory ready, Tesla details and submissions pending', track.join() === 'done,pending,pending');
+  check('before launch the hero offers the directory and how it works', (await p.textContent('#refHeroPrimary')) === 'Browse referrals' && (await p.getAttribute('#refHeroPrimary', 'href')) === '#refDirectory' && (await p.textContent('#refHeroSecondary')) === 'How it works');
+  const layout = await p.evaluate(() => ({
+    program: !!document.querySelector('#refProgram, #refTrack, #refFacts, #refVerified') || /PROGRAM STATUS/.test(document.querySelector('main').textContent),
+    dirs: document.querySelectorAll('#refDirectory').length,
+    firstInGrid: document.querySelector('.ref-grid').firstElementChild.id,
+    afterStats: document.querySelector('.ref-stats').nextElementSibling.classList.contains('ref-grid'),
+    order: [...document.querySelectorAll('main h2.ref-h2')].filter(h => !h.closest('dialog')).map(h => h.id)
+  }));
+  check('no Program Status section (heading, track, facts, last verified)', !layout.program);
+  check('Community Referrals appears once, in the first grid column, right after the stats band', layout.dirs === 1 && layout.firstInGrid === 'refDirectory' && layout.afterStats);
+  check('section order: Community Referrals, Post your referral, How it works, FAQ', layout.order.join() === 'refDirTitle,refMineTitle,refHowTitle,refFaqTitle', layout.order.join());
   check('rewards stay TBD', (await p.textContent('#refStatNew')) === 'TBD' && (await p.textContent('#refStatReferrer')) === 'TBD');
-  check('the empty directory explains the launch, with its art loaded', /Referrals open when Tesla launches/.test(await p.textContent('#refEmpty')) && await p.$eval('.ref-empty-art img', i => i.complete && i.naturalWidth > 0));
+  check('the empty directory explains the launch (no "terms above"), with its art loaded', /Referrals open when Tesla launches/.test(await p.textContent('#refEmpty')) && !/terms above/.test(await p.textContent('#refEmpty')) && await p.$eval('.ref-empty-art img', i => i.complete && i.naturalWidth > 0));
   check('no fictional listings', (await p.$$('.ref-card')).length === 0);
   check('How it works: Find, Use, Share', (await p.$$eval('.ref-steps h3', hs => hs.map(h => h.textContent))).join('|') === 'Find a referral|Use a referral|Share your referral');
   check('sorting: Recommended, Newest, Random', (await p.$$eval('.ref-seg [data-sort]', bs => bs.map(b => b.dataset.sort))).join() === 'recommended,newest,random');
@@ -260,7 +268,7 @@ const contrast = (page, sel) => page.$$eval(sel, els => els.map(el => {
   const S = await open('/referrals.html', { session: 's-alice' });
   await S.page.waitForSelector('#refPost:not([disabled])');
   check('active: the hero offers the directory and posting', (await S.page.textContent('#refHeroPrimary')) === 'Browse referrals' && (await S.page.textContent('#refHeroSecondary')) === 'Post your referral' && (await S.page.getAttribute('#refHeroSecondary', 'href')) === '#refMine');
-  check('active: the track shows all three done', (await S.page.$$eval('#refTrack li', ls => ls.map(l => l.dataset.state))).join() === 'done,done,done');
+  check('active: still no Program Status section', !(await S.page.$('#refProgram, #refTrack')));
   await S.page.click('#refPost');
   await S.page.fill('#refFormCode', 'LOCALTEST1');
   await S.page.click('#refFormSubmit');

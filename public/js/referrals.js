@@ -71,20 +71,8 @@
     $('refStatContributors').textContent = (state.stats && state.stats.contributors) || 0;
     $('refStatNew').textContent = p.new_rider_reward || 'TBD';
     $('refStatReferrer').textContent = p.referrer_reward || 'TBD';
-    $('refProgramText').textContent = p.info || {
-      awaiting_launch: 'Based on the latest verified information, Tesla has not officially confirmed a Robotaxi referral program. When it does, this page will list the official terms and open for referral listings.',
-      active: 'Tesla\'s Robotaxi referral program is active. Terms below come from Tesla\'s official sources.',
-      paused: 'Tesla\'s Robotaxi referral program is temporarily paused. Existing listings stay listed; new ones open again when it resumes.',
-      ended: 'Tesla\'s Robotaxi referral program has ended. Listings may no longer work.'
-    }[p.status];
-    const fact = (k, v) => `<dt>${esc(k)}</dt><dd>${v ? esc(v) : `<span class="ref-unknown">${UNKNOWN}</span>`}</dd>`;
-    $('refFacts').innerHTML = fact('Eligibility', p.eligibility) + fact('Supported cities', p.cities && p.cities.length ? p.cities.map(cityName).join(', ') : null)
-      + fact('Referral limits', p.redemption_limit) + fact('Allowance resets', p.reset_info) + fact('Expiration', p.expiration_rule);
-    const src = (p.sources || []).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a>`).join(' · ');
-    $('refVerified').innerHTML = (p.last_verified ? `Last verified ${esc(p.last_verified)}. ` : 'Not yet verified against an official Tesla source. ') + (src ? `Sources: ${src}` : '');
     if (p.how_to_apply) $('refHowApply').textContent = p.how_to_apply;
     heroActions(p);
-    renderTrack(p);
     // City filter: only when Tesla's program is city-specific.
     const cities = p.cities || [];
     $('refCityWrap').classList.toggle('hidden', !cities.length);
@@ -97,25 +85,15 @@
     $('refFormLink').disabled = !(p.allowed_domains && p.allowed_domains.length);
     renderFaq();
   }
-  // The hero's two buttons follow the program: before launch, its status and how it
-  // works; once open, the directory and posting. Links only: nothing here bypasses the
-  // server's submission rules.
+  // The hero's two buttons: the directory first; then posting while submissions are
+  // open, otherwise how it works. Links only: nothing here bypasses the server's
+  // submission rules.
   function heroActions(p) {
     const a = $('refHeroPrimary'), b = $('refHeroSecondary');
     const set = (el, text, href) => { el.textContent = text; el.setAttribute('href', href); };
-    if (p.status === 'active' && p.submissions_open) { set(a, 'Browse referrals', '#refDirectory'); set(b, 'Post your referral', '#refMine'); }
-    else if (p.status === 'awaiting_launch') { set(a, 'See program status', '#refProgram'); set(b, 'How it works', '#refHow'); }
-    else { set(a, 'Browse referrals', '#refDirectory'); set(b, 'Program status', '#refProgram'); }
-  }
-  // Where the program stands: the directory (ready), Tesla's terms (confirmed once a
-  // moderator sets the program active from official sources), community submissions.
-  function renderTrack(p) {
-    const open = p.status === 'active' && p.submissions_open;
-    const confirmed = p.status !== 'awaiting_launch';
-    const step = (state, title, text) => `<li data-state="${state}"><span class="ref-track-dot" aria-hidden="true"></span><div><strong>${esc(title)}</strong><span>${esc(text)}</span></div><span class="sr-only"> (${state === 'done' ? 'done' : 'not yet'})</span></li>`;
-    $('refTrack').innerHTML = step('done', 'Referral directory', 'Ready on CybercabHunter')
-      + step(confirmed ? 'done' : 'pending', 'Tesla\'s official details', confirmed ? 'Shown below with their sources' : 'Awaiting confirmation from Tesla')
-      + step(open ? 'done' : 'pending', 'Community submissions', open ? 'Open: one listing per account' : (p.status === 'awaiting_launch' ? 'Open when the program is activated' : 'Not open right now'));
+    set(a, 'Browse referrals', '#refDirectory');
+    if (p.status === 'active' && p.submissions_open) set(b, 'Post your referral', '#refMine');
+    else set(b, 'How it works', '#refHow');
   }
   function cityName(c) {
     const a = window.CCH_CITIES && CCH_CITIES.SERVICE_AREAS && CCH_CITIES.SERVICE_AREAS.find(x => x.key === c);
@@ -339,7 +317,7 @@
   function emptyState() {
     const p = state.program;
     const e = $('refEmpty');
-    if (!p || p.status === 'awaiting_launch') e.innerHTML = EMPTY_ART + '<h3>Referrals open when Tesla launches its program</h3><p>Tesla hasn\'t announced a Robotaxi referral program yet. When it does, community members will list their referral codes and links here, in a fair rotation, with the official terms above.</p>';
+    if (!p || p.status === 'awaiting_launch') e.innerHTML = EMPTY_ART + '<h3>Referrals open when Tesla launches its program</h3><p>Tesla hasn\'t announced a Robotaxi referral program yet. When it does, community members will list their referral codes and links here, in a fair rotation.</p>';
     else if (p.status === 'paused') e.innerHTML = EMPTY_ART + '<h3>The program is paused</h3><p>New referrals open again when Tesla resumes the program.</p>';
     else if (p.status === 'ended') e.innerHTML = EMPTY_ART + '<h3>The program has ended</h3><p>Tesla\'s Robotaxi referral program is no longer running.</p>';
     else e.innerHTML = EMPTY_ART + `<h3>No referrals listed yet</h3><p>${state.city ? 'None for this city yet.' : 'Be the first to share your Robotaxi referral.'}</p>`;

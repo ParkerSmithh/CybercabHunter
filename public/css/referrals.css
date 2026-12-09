@@ -102,7 +102,7 @@
 }
 @media (max-width:639.98px){ .ref-stats::before{inset:0 16px;} }
 
-/* ---- Program status and my referral ---- */
+/* ---- Community referrals (left) and my referral (right; stacked under 900px) ---- */
 .ref-grid{display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, .85fr); gap:16px; margin-top:32px; align-items:start;}
 @media (max-width:899.98px){ .ref-grid{grid-template-columns:minmax(0, 1fr);} }
 .ref-panel{padding:26px; border:1px solid rgb(var(--ink) / .08); border-radius:16px; background:rgb(var(--surface));}
@@ -113,28 +113,7 @@
 .ref-chip{display:inline-flex; align-items:center; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:650; letter-spacing:.06em; text-transform:uppercase; border:1px solid rgb(var(--ink) / .14); color:rgb(var(--n-400));}
 .ref-chip.is-active{border-color:rgb(52 211 153 / .45); color:#34d399;}
 .ref-chip.is-ended{border-color:rgb(var(--danger) / .45); color:rgb(var(--danger-ink));}
-.ref-program-text{margin-top:10px; font-size:14.5px; line-height:1.6; color:rgb(var(--n-400)); max-width:60ch;}
-/* Where the program stands: three stops on one line. */
-.ref-track{position:relative; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; margin-top:20px; padding:16px 0 4px;}
-.ref-track::before{content:''; position:absolute; top:22px; left:6px; right:6px; height:2px; background:repeating-linear-gradient(90deg, rgb(var(--gold) / .45) 0 10px, transparent 10px 20px);}
-.ref-track li{position:relative; display:flex; flex-direction:column; gap:10px; min-width:0;}
-.ref-track-dot{position:relative; width:14px; height:14px; border-radius:50%; border:2px solid rgb(var(--gold)); background:rgb(var(--surface));}
-.ref-track li[data-state="done"] .ref-track-dot{background:rgb(var(--gold)); box-shadow:0 0 0 4px rgb(var(--gold) / .15);}
-.ref-track strong{display:block; font-size:13.5px; font-weight:650; color:rgb(var(--ink));}
-.ref-track li span:not(.ref-track-dot):not(.sr-only){display:block; margin-top:3px; font-size:12.5px; line-height:1.45; color:rgb(var(--n-400));}
-.ref-track li[data-state="pending"] strong{color:rgb(var(--n-400));}
-@media (max-width:639.98px){
-  .ref-track{grid-template-columns:minmax(0, 1fr); gap:14px; padding:4px 0 0 0;}
-  .ref-track::before{top:8px; bottom:8px; left:6px; right:auto; width:2px; height:auto; background:repeating-linear-gradient(180deg, rgb(var(--gold) / .45) 0 8px, transparent 8px 16px);}
-  .ref-track li{flex-direction:row; align-items:flex-start; gap:14px;}
-  .ref-track-dot{flex:none; margin-top:2px;}
-}
-.ref-facts{display:grid; grid-template-columns:auto 1fr; gap:10px 16px; margin-top:20px; padding-top:18px; border-top:1px solid rgb(var(--ink) / .08); font-size:13px;}
-.ref-facts dt{color:rgb(var(--n-500));}
-.ref-facts dd{color:rgb(var(--ink));}
-.ref-unknown{color:rgb(var(--n-500)); font-style:italic;}
-.ref-verified{margin-top:14px; font-size:12px; color:rgb(var(--n-500));}
-.ref-verified a, .ref-faq a{color:rgb(var(--gold-ink)); text-decoration:underline; text-underline-offset:2px;}
+.ref-faq a{color:rgb(var(--gold-ink)); text-decoration:underline; text-underline-offset:2px;}
 
 .ref-code{display:inline-flex; align-items:center; margin-top:14px; padding:10px 14px; border-radius:8px; border:1px dashed rgb(var(--gold) / .45); background:rgb(var(--bg) / .6); font:700 1.25rem/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing:.08em; color:rgb(var(--ink)); word-break:break-all;}
 .ref-link{display:block; margin-top:8px; font-size:13px; color:rgb(var(--n-400)); word-break:break-all;}
@@ -180,8 +159,8 @@
   .ref-step-icon{top:20px; right:20px;}
 }
 
-/* ---- Directory ---- */
-.ref-directory{margin-top:64px;}
+/* ---- Directory (first column of .ref-grid) ---- */
+.ref-directory{min-width:0;}
 .ref-dir-head{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;}
 .ref-controls{display:flex; flex-wrap:wrap; gap:8px; align-items:center;}
 .ref-seg{display:inline-flex; padding:3px; gap:2px; border-radius:10px; border:1px solid rgb(var(--ink) / .1); background:rgb(var(--ink) / .03);}

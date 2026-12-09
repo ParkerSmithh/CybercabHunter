@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="css/style.css?v=80">
 <link rel="stylesheet" href="css/brand-type.css?v=5">
 <link rel="stylesheet" href="css/site-nav.css?v=3">
-<link rel="stylesheet" href="css/referrals.css?v=7">
+<link rel="stylesheet" href="css/referrals.css?v=8">
 <script src="/js/cities.js?v=5"></script>
 </head>
 <body class="bg-void text-slate-100 font-body">
@@ -127,7 +127,7 @@
       </div>
       <p class="ref-announcement hidden" id="refAnnouncement"></p>
       <div class="ref-hero-actions">
-        <a class="ref-btn ref-btn-gold ref-btn-lg" id="refHeroPrimary" href="#refProgram">See program status</a>
+        <a class="ref-btn ref-btn-gold ref-btn-lg" id="refHeroPrimary" href="#refDirectory">Browse referrals</a>
         <a class="ref-btn ref-btn-glass ref-btn-lg" id="refHeroSecondary" href="#refHow">How it works</a>
       </div>
     </div>
@@ -141,14 +141,28 @@
   </section>
 
   <section class="ref-wrap ref-grid">
-    <div class="ref-panel ref-program" id="refProgram" aria-labelledby="refProgramTitle">
-      <h2 class="ref-h2" id="refProgramTitle">PROGRAM STATUS</h2>
-      <p class="ref-program-text" id="refProgramText">Based on the latest verified information, Tesla has not officially confirmed a Robotaxi referral program. When it does, this page will list the official terms and open for referral listings.</p>
-      <!-- Where the program stands, from its status and submissions switch (js/referrals.js renderTrack). -->
-      <ol class="ref-track" id="refTrack" aria-label="Where the program stands"></ol>
-      <dl class="ref-facts" id="refFacts"></dl>
-      <p class="ref-verified" id="refVerified"></p>
-    </div>
+    <section class="ref-directory" id="refDirectory" aria-labelledby="refDirTitle">
+      <div class="ref-dir-head">
+        <h2 class="ref-h2" id="refDirTitle">COMMUNITY REFERRALS</h2>
+        <div class="ref-controls">
+          <div class="ref-seg" role="group" aria-label="Sort">
+            <button type="button" data-sort="recommended" aria-pressed="true">Recommended</button>
+            <button type="button" data-sort="newest" aria-pressed="false">Newest</button>
+            <button type="button" data-sort="random" aria-pressed="false">Random</button>
+          </div>
+          <label class="ref-city hidden" id="refCityWrap"><span class="sr-only">City</span>
+            <select id="refCity"><option value="">All referrals</option></select>
+          </label>
+        </div>
+      </div>
+      <p class="ref-disclosure">Contributors may receive benefits when their referrals are used. A listing only passed CybercabHunter's format check; it is not verified by Tesla and may not work. Copies and clicks are not tracked or counted as referrals.</p>
+      <!-- Before launch, if anyone listed early (moderator early access): these are community
+           listings, not a sign that Tesla's program has launched. js/referrals.js shows it. -->
+      <p class="ref-prelaunch hidden" id="refPrelaunch"><strong>Shared before Tesla's launch.</strong> Tesla hasn't officially launched a Robotaxi referral program. These referrals were listed early by the community; Tesla's terms, rewards and eligibility aren't confirmed, and a referral may not work until the program launches.</p>
+      <div class="ref-cards" id="refCards" aria-live="polite"></div>
+      <div class="ref-empty hidden" id="refEmpty"></div>
+      <div class="ref-more"><button type="button" class="ref-btn ref-btn-ghost hidden" id="refMore">Load more</button></div>
+    </section>
     <div class="ref-panel ref-mine" id="refMine" aria-labelledby="refMineTitle">
       <div class="ref-panel-head">
         <h2 class="ref-h2" id="refMineTitle">POST YOUR REFERRAL</h2>
@@ -181,29 +195,6 @@
       </li>
     </ol>
     <p class="ref-steps-note">Each account keeps one active listing at a time, listed until you remove or replace it (unless it expires or is removed by moderation). This is CybercabHunter's directory rule, not Tesla's.</p>
-  </section>
-
-  <section class="ref-wrap ref-directory" id="refDirectory" aria-labelledby="refDirTitle">
-    <div class="ref-dir-head">
-      <h2 class="ref-h2" id="refDirTitle">COMMUNITY REFERRALS</h2>
-      <div class="ref-controls">
-        <div class="ref-seg" role="group" aria-label="Sort">
-          <button type="button" data-sort="recommended" aria-pressed="true">Recommended</button>
-          <button type="button" data-sort="newest" aria-pressed="false">Newest</button>
-          <button type="button" data-sort="random" aria-pressed="false">Random</button>
-        </div>
-        <label class="ref-city hidden" id="refCityWrap"><span class="sr-only">City</span>
-          <select id="refCity"><option value="">All referrals</option></select>
-        </label>
-      </div>
-    </div>
-    <p class="ref-disclosure">Contributors may receive benefits when their referrals are used. A listing only passed CybercabHunter's format check; it is not verified by Tesla and may not work. Copies and clicks are not tracked or counted as referrals.</p>
-    <!-- Before launch, if anyone listed early (moderator early access): these are community
-         listings, not a sign that Tesla's program has launched. js/referrals.js shows it. -->
-    <p class="ref-prelaunch hidden" id="refPrelaunch"><strong>Shared before Tesla's launch.</strong> Tesla hasn't officially launched a Robotaxi referral program. These referrals were listed early by the community; Tesla's terms, rewards and eligibility aren't confirmed, and a referral may not work until the program launches.</p>
-    <div class="ref-cards" id="refCards" aria-live="polite"></div>
-    <div class="ref-empty hidden" id="refEmpty"></div>
-    <div class="ref-more"><button type="button" class="ref-btn ref-btn-ghost hidden" id="refMore">Load more</button></div>
   </section>
 
   <section class="ref-wrap ref-faq" aria-labelledby="refFaqTitle">
@@ -462,7 +453,7 @@
 <script>
   CCC.init();
 </script>
-<script src="js/referrals.js?v=6"></script>
+<script src="js/referrals.js?v=7"></script>
 <script src="/vendor/gsap-3.13.0.min.js" defer></script>
 <script src="/vendor/ScrollTrigger-3.13.0.min.js" defer></script>
 <script src="js/animated-content.js?v=1" defer></script>
