@@ -99,6 +99,17 @@ const worker = {
       });
     }
 
+    // Which sign-in/connection providers are configured (booleans only, never
+    // a credential), so pages can disable buttons that would lead nowhere.
+    if (url.pathname === '/api/auth/providers' && request.method === 'GET') {
+      return withCors(Response.json({
+        google: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+        gmail: gmail.isGmailConfigured(env),
+        tesla: tesla.isTeslaConfigured(env),
+        tesla_rides: !!(env.TESLA_RIDES_CLIENT_ID && env.TESLA_RIDES_CLIENT_SECRET)
+      }, { headers: { 'Cache-Control': 'public, max-age=300' } }), request);
+    }
+
     // Full-page navigations (browser follows these directly) — no CORS needed.
     if (url.pathname === '/oauth/tesla/start') {
       return tesla.startOAuth(request, env);

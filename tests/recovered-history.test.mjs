@@ -12,7 +12,8 @@ import { computeFareStats } from '../worker/fleet-stats.js';
 import { computeHomepageStats } from '../worker/homepage-stats.js';
 import { buildDaily, localDate } from '../worker/daily.js';
 import { buildFleetHistory } from '../worker/fleet-history.js';
-import { pruneOld, runNewsIngest, FEEDS } from '../worker/news.js';
+import { pruneOld, sweepOrphans, runNewsIngest, FEEDS } from '../worker/news.js';
+import { fakeR2 } from './helpers/d1-sqlite.mjs';
 import { serviceAreaFor } from '../worker/service-areas.js';
 
 const SHA = 'a'.repeat(64);
@@ -206,4 +207,49 @@ test('fleet history: the lost period is unknown (null), not zero; the cumulative
   assert.deepEqual(row('2026-12-22'), ['2026-12-22', 1, 1554, 0, 0, null]);
   assert.deepEqual(row('2026-12-23'), ['2026-12-23', 1, 1555, 1, 0, null]);
   assert.equal(out.recovered.restore_day, '2026-12-22');
+});
+
+test('news: the monthly thumbnail sweep keeps every restored story\'s thumbnail', async () => {
+  const { env, d1 } = await makeEnv();
+  env.NEWS_THUMBS = fakeR2();
+  const id = '44444444-4444-4444-8444-444444444444';
+  d1.prepare(`INSERT INTO news_articles (id, title, url, source, published_at, thumb_key, thumb_status, recovery_source)
+    VALUES (?, 'Restored', 'https://example.com/r', 'Example', '2026-09-22T07:00:00.000Z', ?, 'done', 'test')`).bind(id, `thumbs/${id}.webp`).run();
+  await env.NEWS_THUMBS.put(`thumbs/${id}.webp`, new Uint8Array([1]));
+  await env.NEWS_THUMBS.put('thumbs/55555555-5555-4555-8555-555555555555.webp', new Uint8Array([1]));
+  const r = await sweepOrphans(env);
+  assert.equal(r.orphans_deleted, 1);
+  assert.deepEqual((await env.NEWS_THUMBS.list({ prefix: 'thumbs/' })).objects.map(o => o.key), [`thumbs/${id}.webp`]);
+});
+
+test('unconfigured sign-in: a clear 503, never a broken redirect; providers report booleans only', async () => {
+  const { env } = await makeEnv();
+  for (const path of ['/oauth/tesla/start', '/oauth/tesla/callback?code=x&state=y', '/oauth/google/start', '/oauth/google/callback?code=x&state=y']) {
+    const res = await worker.fetch(new Request('https://cybercabhunter.com' + path), env, ctxStub);
+    assert.equal(res.status, 503, path);
+    assert.equal(res.headers.get('Location'), null, path);
+    assert.match((await res.json()).error, /not_configured/, path);
+  }
+  let p = (await get(env, '/api/auth/providers')).body;
+  assert.deepEqual(p, { google: false, gmail: false, tesla: false, tesla_rides: false });
+  const configured = { ...env, TESLA_CLIENT_ID: 'test-client', TESLA_CLIENT_SECRET: 'test-secret', GOOGLE_CLIENT_ID: 'g', GOOGLE_CLIENT_SECRET: 'gs' };
+  const res = await worker.fetch(new Request('https://cybercabhunter.com/oauth/tesla/start'), configured, ctxStub);
+  assert.equal(res.status, 302, 'configured: the normal Tesla authorize redirect');
+  assert.match(res.headers.get('Location'), /client_id=test-client/);
+  p = (await get(configured, '/api/auth/providers')).body;
+  assert.deepEqual(p, { google: true, gmail: false, tesla: true, tesla_rides: false });
+  assert.doesNotMatch(JSON.stringify(p), /test-secret|test-client/);
+});
+
+test('per-vehicle recorded rides are never added to the headline or city ride totals', async () => {
+  const { d1 } = await makeEnv();
+  const v = vid(9);
+  vehicle(d1, v, { unknown: 1, origin: 'receipt' });
+  d1.prepare(`INSERT INTO vehicle_ride_baselines (vehicle_id, trip_count, captured_at, source_sha256) VALUES (?, 2, 'x', ?)`).bind(v, SHA).run();
+  baseline(d1, 'counter:rides_total', { value: 15, live_at_import: 0 });
+  baseline(d1, 'rides:austin', { rides: 9, fare_rides: 9, fare_sum: 158.31, fare_miles: 40.3, median_fare: 15.1, miles: 40.3, with_miles: 9, longest_miles: 10.6, average_minutes: 24, minutes_rides: 9, weekly_fares: [] });
+  assert.equal((await getSiteStatCounters(d1)).rides_total, 15);
+  const home = await computeHomepageStats(d1, serviceAreaFor('austin'), Date.now());
+  assert.equal(home.rides.rides, 9);
+  assert.equal((await computeFareStats(d1, 'Austin')).rides, 9);
 });

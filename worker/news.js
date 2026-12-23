@@ -35,8 +35,9 @@ import { SERVICE_AREAS, serviceAreaFor } from './service-areas.js';
 //      thumbs/<story id>.webp, served from /news-img/<story id>.webp. No
 //      transformation available -> no thumbnail (never a full-size image);
 //   5. once a day: deletes stories older than 30 days and their thumbnails
-//      (pruneOld); once a month: deletes thumbnails whose story is gone
-//      (sweepOrphans).
+//      (pruneOld), except the archive restored after the Dec 2026 data loss
+//      (recovery_source, kept for good); once a month: deletes thumbnails
+//      whose story is gone (sweepOrphans).
 // Each tick is logged (KV news:last_run; the last prune and sweep too).
 //
 // Excerpts are the feed's own description, tags stripped, at most 280
