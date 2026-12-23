@@ -79,10 +79,26 @@ export function physicalRidesFrom(vehicleRef) {
 // only by a moderator's approval and cleared when the vehicle is returned to
 // private — migrations/0025). Both are only ever written by a moderator
 // (worker/moderation.js).
+//
+// One narrow exception (migrations/0063): a vehicle restored after the
+// 2026-12-22 data loss whose origin cannot be known (origin_unknown = 1: it
+// had rides, and the rides were lost) is backed by its recorded moderator
+// approval, the same evidence a sighting-origin vehicle needs. Only the
+// restoration import sets recovery_source/origin_unknown; ordinary vehicles
+// never satisfy this clause.
 export function registryEvidenceSql(alias) {
   return `(${countedRideExistsSql(alias)}
     OR (${alias}.origin = 'sighting' AND ((${alias}.vin IS NOT NULL AND ${alias}.vin <> '')
-                                          OR ${alias}.approval_basis IS NOT NULL)))`;
+                                          OR ${alias}.approval_basis IS NOT NULL))
+    OR (${alias}.origin_unknown = 1 AND ${alias}.recovery_source IS NOT NULL
+        AND ${alias}.approval_basis IS NOT NULL))`;
+}
+
+// The same restored-vehicle exception for a row already loaded in JavaScript
+// (worker/db.js moderation payload), so the moderator view and the public SQL
+// can't disagree.
+export function recoveredOriginUnknownBacked(row) {
+  return row.origin_unknown === 1 && !!row.recovery_source && !!row.approval_basis;
 }
 
 // What must back a vehicle for a moderator to APPROVE it: a counted ride, or

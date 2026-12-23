@@ -5,7 +5,7 @@
 import { getSiteStatCounters } from './site-stats.js';
 import { rideQueries } from './db-rides.js';
 import { gmailQueries } from './db-gmail.js';
-import { RIDES_FROM, COUNTED_RIDES_WHERE, registryEvidenceSql, approvalEvidenceSql, publicVehicleEligibleSql, physicalRidesFrom } from './ride-status.js';
+import { RIDES_FROM, COUNTED_RIDES_WHERE, registryEvidenceSql, approvalEvidenceSql, publicVehicleEligibleSql, physicalRidesFrom, recoveredOriginUnknownBacked } from './ride-status.js';
 import { normalizePlate, sqlNormalizedPlate } from './plate.js';
 import { DEFAULT_CITY, SERVICE_AREAS, serviceAreaFor } from './service-areas.js';
 import { googlePicture } from './avatars.js';
@@ -1359,6 +1359,7 @@ const LAST_REVIEW = col => `(SELECT r.${col} FROM robotaxi_vehicle_reviews r
            WHERE r.robotaxi_vehicle_id = v.id ORDER BY r.created_at DESC, r.rowid DESC LIMIT 1)`;
 const REGISTRY_VEHICLE_MOD_SELECT = `
   SELECT v.id, v.license_plate, v.visibility, v.verification_status, v.origin,
+         v.recovery_source, v.origin_unknown,
          v.first_seen_at, v.last_seen_at, v.created_at,
          v.vin, v.vin_set_by_user_id, v.vin_set_at,
          v.approval_basis, v.approval_basis_set_at,
@@ -1411,7 +1412,9 @@ function evaluateVehicleApproval(row) {
   if (row.total_trip_count === 0 && !fromSighting) notes.push('no_rides_on_record');
 
   const isPublic = row.visibility === VEHICLE_VISIBILITY.PUBLIC;
-  const publiclyEligible = isPublic && (counted > 0 || (fromSighting && (!!row.vin || !!row.approval_basis)));
+  if (row.origin_unknown === 1) notes.push('restored_origin_unknown');
+  const publiclyEligible = isPublic && (counted > 0 || (fromSighting && (!!row.vin || !!row.approval_basis))
+    || recoveredOriginUnknownBacked(row));
   let state;
   if (isPublic) state = publiclyEligible ? 'public' : 'not_eligible';
   else state = blocking.length === 0 ? 'eligible_for_approval' : 'not_eligible';
@@ -1428,6 +1431,10 @@ function toModeratorVehicle(row) {
     // 'receipt' (created by the receipt pipeline) or 'sighting' (added by a
     // moderator from a reviewed sighting — no ride behind it).
     origin: row.origin,
+    // Restoration provenance (migrations/0063): the snapshot a restored row
+    // came from, and whether its origin above is unknown (a placeholder).
+    recovery_source: row.recovery_source || null,
+    origin_unknown: row.origin_unknown === 1,
     // Set only by POST .../vin (a moderator manually entering what Robotaxi
     // Tracker showed them). Cybercab Hunter never derives, decodes, or infers
     // this — see migrations/0013's note.
@@ -1462,7 +1469,8 @@ function toModeratorVehicle(row) {
     // The same rule the public endpoints apply: setting visibility public is
     // necessary but NOT sufficient — a counted ride is also required.
     publicly_eligible: row.visibility === VEHICLE_VISIBILITY.PUBLIC
-      && (row.counted_ride_count > 0 || (row.origin === 'sighting' && (!!row.vin || !!row.approval_basis))),
+      && (row.counted_ride_count > 0 || (row.origin === 'sighting' && (!!row.vin || !!row.approval_basis))
+        || recoveredOriginUnknownBacked(row)),
     plate_vehicle_count: row.plate_vehicle_count,
     approval: approval,
     // The VIN-gated approve_cybercab action: everything approval.can_approve

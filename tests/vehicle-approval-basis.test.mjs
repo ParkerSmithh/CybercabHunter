@@ -227,6 +227,8 @@ async function run() {
         OR (v.origin = 'sighting' AND v.vin IS NOT NULL AND v.vin <> '')) ORDER BY v.id`).map(r => r.id);
 
     d1.exec(src);
+    // Today's registry code also needs 0063's columns (restored vehicles); they change no rows.
+    d1.exec(fs.readFileSync(`${ROOT}migrations/0063_recovered_vehicles.sql`, 'utf8'));
     const basis = id => d1.query('SELECT approval_basis FROM robotaxi_vehicles WHERE id = ?', id)[0].approval_basis;
     check('approved + VIN backfills to vin-verified', basis('pub-vin') === 'vin-verified' && basis('pub-sight-vin') === 'vin-verified');
     check('approved receipt vehicles without a VIN backfill to manual (no badge)', basis('pub-novin') === 'manual' && basis('pub-emptyvin') === 'manual');

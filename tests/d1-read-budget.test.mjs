@@ -194,6 +194,8 @@ async function run() {
   console.log('\nWithout migration 0055 (code deployed first): same results, no errors');
   {
     const old = createTestD1({ migrateThrough: '0054_zz' });
+    // This simulates code deployed before 0055 only; today's code also needs 0063 (restored vehicles), which only adds columns.
+    old.exec(readFileSync(new URL('../migrations/0063_recovered_vehicles.sql', import.meta.url), 'utf8'));
     seed(old);
     const noIdx = old.query(`SELECT name FROM sqlite_master WHERE name IN ('idx_vehicle_observations_public_time', 'idx_submissions_photo_retention')`).length === 0;
     let ok = noIdx;
