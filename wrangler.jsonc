@@ -10,6 +10,10 @@
 		// else is still served straight from ./public.
 		"run_worker_first": ["/community", "/", "/vehicles", "/sightings", "/infrastructure", "/replay", "/simulation", "/news"]
 	},
+	// Production domain: the Worker is the site (Workers Custom Domain; Cloudflare
+	// manages its DNS record and certificate). www redirects to it with a zone
+	// Redirect Rule, so static assets redirect too. GitHub Pages has no custom domain.
+	"routes": [{ "pattern": "cybercabhunter.com", "custom_domain": true }],
 	"vars": {
 		"FRONTEND_URL": "https://cybercabhunter.com/",
 		"RECEIPT_DOMAIN": "cybercabhunter.com",
