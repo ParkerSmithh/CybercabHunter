@@ -5,7 +5,7 @@
 import { getSiteStatCounters } from './site-stats.js';
 import { rideQueries } from './db-rides.js';
 import { gmailQueries } from './db-gmail.js';
-import { RIDES_FROM, COUNTED_RIDES_WHERE, registryEvidenceSql, approvalEvidenceSql, publicVehicleEligibleSql, physicalRidesFrom } from './ride-status.js';
+import { RIDES_FROM, COUNTED_RIDES_WHERE, registryEvidenceSql, approvalEvidenceSql, publicVehicleEligibleSql, physicalRidesFrom, recoveredOriginUnknownBacked, recoveredOriginUnknown } from './ride-status.js';
 import { normalizePlate, sqlNormalizedPlate } from './plate.js';
 import { DEFAULT_CITY, SERVICE_AREAS, serviceAreaFor } from './service-areas.js';
 import { googlePicture } from './avatars.js';
@@ -1215,19 +1215,35 @@ async function getPublicRobotaxiVehicles(sql, { limit = 50, offset = 0, q = '', 
   }
   // last_data_at (when this vehicle's newest counted receipt data arrived) is
   // used only for ordering; the API does not return it.
+  // Recorded ride totals of vehicles whose rides were lost in the Dec 2026
+  // database loss (vehicle_ride_baselines, migrations/0064) plus live rides.
   const rows = await sql.prepare(`
-    SELECT * FROM (
+    SELECT * FROM (SELECT x.*,
+      live_trip_count + COALESCE(base_trip_count, 0) AS trip_count,
+      CASE WHEN base_first_ride_date IS NULL THEN live_first_ride_date WHEN live_first_ride_date IS NULL THEN base_first_ride_date
+           ELSE MIN(live_first_ride_date, base_first_ride_date) END AS first_ride_date,
+      CASE WHEN base_last_ride_date IS NULL THEN live_last_ride_date WHEN live_last_ride_date IS NULL THEN base_last_ride_date
+           ELSE MAX(live_last_ride_date, base_last_ride_date) END AS last_ride_date,
+      CASE WHEN live_total_distance IS NULL AND base_total_distance IS NULL THEN NULL
+           ELSE ROUND(COALESCE(live_total_distance, 0) + COALESCE(base_total_distance, 0), 1) END AS total_distance,
+      CASE WHEN base_service_areas IS NULL THEN live_service_areas WHEN live_service_areas IS NULL THEN base_service_areas
+           WHEN instr(',' || live_service_areas || ',', ',' || base_service_areas || ',') > 0 THEN live_service_areas
+           ELSE live_service_areas || ',' || base_service_areas END AS service_areas
+    FROM (
       SELECT v.id, v.provider, v.license_plate, v.model, v.color, v.service_area,
              v.first_seen_at, v.last_seen_at, v.verification_status, v.vin, v.approval_basis,
-             (SELECT COUNT(*) FROM ${physicalRidesFrom('v.id')}) AS trip_count,
-             (SELECT MIN(ride_date) FROM ${physicalRidesFrom('v.id')}) AS first_ride_date,
-             (SELECT MAX(ride_date) FROM ${physicalRidesFrom('v.id')}) AS last_ride_date,
-             (SELECT SUM(distance) FROM ${physicalRidesFrom('v.id')}) AS total_distance,
-             (SELECT GROUP_CONCAT(DISTINCT t.service_area) ${counted()}) AS service_areas,
-             (SELECT MAX(MAX(t.created_at, t.updated_at)) ${counted()}) AS last_data_at
+             (SELECT COUNT(*) FROM ${physicalRidesFrom('v.id')}) AS live_trip_count,
+             (SELECT MIN(ride_date) FROM ${physicalRidesFrom('v.id')}) AS live_first_ride_date,
+             (SELECT MAX(ride_date) FROM ${physicalRidesFrom('v.id')}) AS live_last_ride_date,
+             (SELECT SUM(distance) FROM ${physicalRidesFrom('v.id')}) AS live_total_distance,
+             (SELECT GROUP_CONCAT(DISTINCT t.service_area) ${counted()}) AS live_service_areas,
+             (SELECT MAX(MAX(t.created_at, t.updated_at)) ${counted()}) AS last_data_at,
+             b.trip_count AS base_trip_count, b.first_ride_date AS base_first_ride_date, b.last_ride_date AS base_last_ride_date,
+             b.total_distance AS base_total_distance, b.service_areas AS base_service_areas
       FROM robotaxi_vehicles v
+      LEFT JOIN vehicle_ride_baselines b ON b.vehicle_id = v.id
       WHERE ${publicVehicleEligibleSql('v')}${search}
-    )
+    ) x)
     ORDER BY ${order}, license_plate ASC, id ASC
     LIMIT ? OFFSET ?
   `).bind(...searchBinds, limit, offset).all();
@@ -1359,6 +1375,7 @@ const LAST_REVIEW = col => `(SELECT r.${col} FROM robotaxi_vehicle_reviews r
            WHERE r.robotaxi_vehicle_id = v.id ORDER BY r.created_at DESC, r.rowid DESC LIMIT 1)`;
 const REGISTRY_VEHICLE_MOD_SELECT = `
   SELECT v.id, v.license_plate, v.visibility, v.verification_status, v.origin,
+         v.recovery_source, v.origin_unknown,
          v.first_seen_at, v.last_seen_at, v.created_at,
          v.vin, v.vin_set_by_user_id, v.vin_set_at,
          v.approval_basis, v.approval_basis_set_at,
@@ -1401,17 +1418,20 @@ function evaluateVehicleApproval(row) {
   // A sighting-origin vehicle has no ride by construction; a moderator's
   // approval stands in for it. A VIN is never required to approve (only the
   // VIN-gated approve_cybercab action adds 'no_vin', at the response level).
-  if (counted === 0 && !fromSighting) blocking.push('no_counted_rides');
+  const restoredUnknown = recoveredOriginUnknown(row);
+  if (counted === 0 && !fromSighting && !restoredUnknown) blocking.push('no_counted_rides');
   if (row.plate_vehicle_count > 1) blocking.push('duplicate_plate');
 
   if (counted > 0) notes.push('eligible_counted_ride_present');
   if (fromSighting) notes.push('added_from_sighting');
   if (row.needs_review_ride_count > 0) notes.push('needs_review_ride_present');
   if (counted === 0 && row.needs_review_ride_count === 0 && row.rejected_ride_count > 0) notes.push('rejected_only_history');
-  if (row.total_trip_count === 0 && !fromSighting) notes.push('no_rides_on_record');
+  if (row.total_trip_count === 0 && !fromSighting && !restoredUnknown) notes.push('no_rides_on_record');
 
   const isPublic = row.visibility === VEHICLE_VISIBILITY.PUBLIC;
-  const publiclyEligible = isPublic && (counted > 0 || (fromSighting && (!!row.vin || !!row.approval_basis)));
+  if (row.origin_unknown === 1) notes.push('restored_origin_unknown');
+  const publiclyEligible = isPublic && (counted > 0 || (fromSighting && (!!row.vin || !!row.approval_basis))
+    || recoveredOriginUnknownBacked(row));
   let state;
   if (isPublic) state = publiclyEligible ? 'public' : 'not_eligible';
   else state = blocking.length === 0 ? 'eligible_for_approval' : 'not_eligible';
@@ -1428,6 +1448,10 @@ function toModeratorVehicle(row) {
     // 'receipt' (created by the receipt pipeline) or 'sighting' (added by a
     // moderator from a reviewed sighting — no ride behind it).
     origin: row.origin,
+    // Restoration provenance (migrations/0063): the snapshot a restored row
+    // came from, and whether its origin above is unknown (a placeholder).
+    recovery_source: row.recovery_source || null,
+    origin_unknown: row.origin_unknown === 1,
     // Set only by POST .../vin (a moderator manually entering what Robotaxi
     // Tracker showed them). Cybercab Hunter never derives, decodes, or infers
     // this — see migrations/0013's note.
@@ -1462,7 +1486,8 @@ function toModeratorVehicle(row) {
     // The same rule the public endpoints apply: setting visibility public is
     // necessary but NOT sufficient — a counted ride is also required.
     publicly_eligible: row.visibility === VEHICLE_VISIBILITY.PUBLIC
-      && (row.counted_ride_count > 0 || (row.origin === 'sighting' && (!!row.vin || !!row.approval_basis))),
+      && (row.counted_ride_count > 0 || (row.origin === 'sighting' && (!!row.vin || !!row.approval_basis))
+        || recoveredOriginUnknownBacked(row)),
     plate_vehicle_count: row.plate_vehicle_count,
     approval: approval,
     // The VIN-gated approve_cybercab action: everything approval.can_approve
@@ -1766,6 +1791,18 @@ async function getRobotaxiVehicleHistory(sql, vehicleId) {
   `).bind(vehicleId, vehicleId, vehicleId).first();
 }
 
+// Recorded ride totals for a vehicle whose rides were lost in the Dec 2026
+// database loss (migrations/0064), or null.
+async function getVehicleRideBaseline(sql, vehicleId) {
+  try {
+    return await sql.prepare(`SELECT trip_count, first_ride_date, last_ride_date, total_distance, service_areas
+      FROM vehicle_ride_baselines WHERE vehicle_id = ?`).bind(vehicleId).first();
+  } catch (e) {
+    if (/no such table/i.test(String(e && e.message))) return null;
+    throw e;
+  }
+}
+
 // ---- Robotaxi ride-history (ownerapi) connections: removed Nov 2026 ----
 // The table is dropped by migrations/0053 (docs/tesla-ride-sync.md).
 
@@ -1880,6 +1917,7 @@ export const db = {
   verifyRegistryVehicleVin,
   getRobotaxiVehicleReviews,
   getRobotaxiVehicleHistory,
+  getVehicleRideBaseline,
   createTeslaRideSyncConnection,
   getTeslaRideSyncConnectionByUserId,
   touchTeslaRideSyncRefresh,

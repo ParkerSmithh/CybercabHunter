@@ -48,6 +48,7 @@ import { publicLocation } from './places.js';
 import { TRAFFIC_CAMERAS, cameraCity } from './traffic-cameras.js';
 import { DEFAULT_CITY, serviceAreaFor } from './service-areas.js';
 import { usLocalParts } from './timezones.js';
+import { mergeRideTotals, mergeWeeklyFares, rideBaseline } from './recovery.js';
 
 
 const DAILY_DAYS = 90;            // sightings per day: the longest window the page offers
@@ -106,7 +107,7 @@ async function heroCounts(sql, area) {
 
 async function rideStats(sql, area, nowMs) {
   const city = area.name.toLowerCase();
-  const [totals, fares] = await Promise.all([
+  const [totals, fares, recorded] = await Promise.all([
     sql.prepare(`
       SELECT COUNT(*) AS rides, SUM(miles) AS miles, COUNT(miles) AS with_miles, MAX(miles) AS longest,
              AVG(minutes) AS minutes, COUNT(minutes) AS with_minutes, COALESCE(SUM(ride_date >= ?), 0) AS rides_30d
@@ -114,7 +115,8 @@ async function rideStats(sql, area, nowMs) {
             FROM ${CITY_RIDES_FROM}
             GROUP BY t.robotaxi_vehicle_id, COALESCE(t.ride_key, t.id))
     `).bind(new Date(nowMs - 30 * 864e5).toISOString().slice(0, 10), city, city).first(),
-    computeFareStats(sql, area.name, nowMs)
+    computeFareStats(sql, area.name, nowMs),
+    rideBaseline(sql, area.key)
   ]);
   // Every week with fares (the page's 90D / 6M / 1Y / All buttons pick the window).
   const { results } = await sql.prepare(`
@@ -123,16 +125,20 @@ async function rideStats(sql, area, nowMs) {
       AND t.fare_amount_cents IS NOT NULL AND upper(COALESCE(t.currency, 'USD')) = 'USD'
     GROUP BY t.robotaxi_vehicle_id, COALESCE(t.ride_key, t.id)
   `).bind(city, city).all();
-  const weeks = new Map();
+  const liveWeeks = new Map();
   for (const r of results || []) {
     const w = weekOf(r.ride_date), fare = Number(r.fare_cents) / 100;
     if (!w || !Number.isFinite(fare)) continue;
-    const b = weeks.get(w) || { sum: 0, n: 0 };
-    b.sum += fare; b.n += 1; weeks.set(w, b);
+    const b = liveWeeks.get(w) || { sum: 0, n: 0 };
+    b.sum += fare; b.n += 1; liveWeeks.set(w, b);
   }
-  const t = totals || {};
+  // Rides recorded before the Dec 2026 database loss (worker/recovery.js) plus live ones.
+  const weeks = mergeWeeklyFares(liveWeeks, recorded);
+  const raw = totals || {};
+  const t = mergeRideTotals({ rides: Number(raw.rides) || 0, miles: num(raw.miles), with_miles: Number(raw.with_miles) || 0,
+    longest: num(raw.longest), minutes: num(raw.minutes), with_minutes: Number(raw.with_minutes) || 0, rides_30d: Number(raw.rides_30d) || 0 }, recorded);
   const rides = Number(t.rides) || 0;
-  const miles = num(t.miles);
+  const miles = t.with_miles ? num(t.miles) : null;
   return {
     rides,
     miles: rides && miles != null ? round(miles, 1) : null,

@@ -1284,6 +1284,7 @@ const CCC = (() => {
         cancelled: ['Sign-in was cancelled.', 'info'],
         invalid_state: ['Sign-in failed. Please try again.', 'error'],
         token_exchange_failed: ['Sign-in failed. Please try again.', 'error'],
+        unverified_email: ['Your Google account email isn’t verified yet. Verify it with Google, then try again.', 'error'],
         error: ['Sign-in failed. Please try again.', 'error']
       };
       const [msg, type] = messages[signinResult] || messages.error;
@@ -1319,7 +1320,8 @@ const CCC = (() => {
       fetch(TESLA_WORKER_URL + '/api/me', { headers: { Authorization: 'Bearer ' + sessionId } })
         .then(r => r.ok ? r.json() : null)
         .then(async d => {
-          if (!d || d.authenticated !== true || (d.tesla && d.tesla.connected)) { render(false); return; }
+          // Hidden when already linked, or when the server has no Tesla credentials yet (available: false).
+          if (!d || d.authenticated !== true || (d.tesla && (d.tesla.connected || d.tesla.available === false))) { render(false); return; }
           const response = await fetch(TESLA_WORKER_URL + '/api/moderation/access', { headers: { Authorization: 'Bearer ' + sessionId } });
           const access = response.ok ? await response.json() : null;
           render(!!(access && access.moderator === true));

@@ -29,7 +29,8 @@ try {
   }
   // OAuth returns its handler promise directly; a KV rejection must also be caught.
   const response = await worker.fetch(new Request('https://cybercabhunter.com/oauth/google/callback?code=private-code&state=private-state'), {
-    ...env, TESLA_SESSIONS: { async get() { throw new Error('private KV details'); } }
+    // Configured sign-in (test values), so the callback gets as far as KV.
+    ...env, GOOGLE_CLIENT_ID: 'test-client', GOOGLE_CLIENT_SECRET: 'test-secret', TESLA_SESSIONS: { async get() { throw new Error('private KV details'); } }
   }, ctx);
   assert.equal(response.status, 500);
   assert.deepEqual(await response.json(), { success: false, error: 'internal_error' });

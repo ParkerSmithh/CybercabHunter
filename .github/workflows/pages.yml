@@ -1,0 +1,41 @@
+# GitHub Pages for this repository (https://parkersmithh.github.io/CybercabHunter/).
+#
+# Publishes ONLY pages-redirect/: a page that sends every path to
+# https://cybercabhunter.com, where the real site runs on the Cloudflare
+# Worker. No custom domain (there is no CNAME file), so Pages can never claim
+# cybercabhunter.com, and nothing from public/, worker/ or anywhere else in
+# the repository is published here.
+name: GitHub Pages redirect
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'pages-redirect/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp pages-redirect/index.html pages-redirect/404.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages-redirect
+      - id: deployment
+        uses: actions/deploy-pages@v4

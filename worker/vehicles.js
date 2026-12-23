@@ -24,6 +24,7 @@
 import { getSiteStatCounters } from './site-stats.js';
 import { db, REGISTRY_SORTS } from './db.js';
 import { serviceAreaFor } from './service-areas.js';
+import { mergeVehicleHistory } from './recovery.js';
 
 export const VEHICLE_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -115,7 +116,12 @@ export async function apiGetVehicle(request, env, vehicleId) {
     return Response.json({ success: false, error: 'not_found' }, { status: 404 });
   }
 
-  const history = await db.getRobotaxiVehicleHistory(env.cybercabhunter_db, vehicleId);
+  // Live rides plus the recorded totals of rides lost in the Dec 2026 database loss.
+  const [liveHistory, recordedRides] = await Promise.all([
+    db.getRobotaxiVehicleHistory(env.cybercabhunter_db, vehicleId),
+    db.getVehicleRideBaseline(env.cybercabhunter_db, vehicleId)
+  ]);
+  const history = mergeVehicleHistory(liveHistory, recordedRides);
 
   // No existing public endpoint in this app has rate limiting, caching, or
   // any KV-backed throttling to match (see worker/index.js) — introducing

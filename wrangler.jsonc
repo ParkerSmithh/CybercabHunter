@@ -10,6 +10,15 @@
 		// else is still served straight from ./public.
 		"run_worker_first": ["/community", "/", "/vehicles", "/sightings", "/infrastructure", "/replay", "/simulation", "/news"]
 	},
+	// Production domain: the Worker is the site (Workers Custom Domain; Cloudflare
+	// manages its DNS record and certificate). www redirects to it with a zone
+	// Redirect Rule, so static assets redirect too. GitHub Pages has no custom domain.
+	"routes": [{ "pattern": "cybercabhunter.com", "custom_domain": true }],
+	// Keep the workers.dev host and preview URLs on: the site's sign-in and moderation
+	// calls (public/js/main.js TESLA_WORKER_URL), the iOS app's Tesla OAuth origin and
+	// scripts/preview-upload.sh all use them. Declaring a route turns both off unless set.
+	"workers_dev": true,
+	"preview_urls": true,
 	"vars": {
 		"FRONTEND_URL": "https://cybercabhunter.com/",
 		"RECEIPT_DOMAIN": "cybercabhunter.com",
@@ -30,14 +39,14 @@
 	"kv_namespaces": [
 		{
 			"binding": "TESLA_SESSIONS",
-			"id": "3b4c90b3fd1b40efbc5722fea72d90c0"
+			"id": "bb0b0085795043b09645a4a61931c375"
 		}
 	],
 	"d1_databases": [
 		{
 			"binding": "cybercabhunter_db",
 			"database_name": "cybercabhunter-db",
-			"database_id": "1873d232-f799-4a4c-915a-615df4556841"
+			"database_id": "e8575cff-6962-4c1a-ad49-2ba04d357aa7"
 		}
 	],
 	"r2_buckets": [

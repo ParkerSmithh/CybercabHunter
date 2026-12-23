@@ -88,7 +88,7 @@ docs/                       — deployment/migrations, receipt ingestion, regist
 
 keys/                       — public-key.pem (tracked); private-key.pem lives here locally and is git-ignored
 
-wrangler.jsonc, package.json, CNAME (GitHub Pages custom domain)
+wrangler.jsonc, package.json (cybercabhunter.com is a Workers Custom Domain; GitHub Pages has no custom domain)
 ```
 
 Old root image URLs (`/Cybercab2.png` and the other four) permanently redirect to `/images/...` (see `worker/index.js`), so links that predate the move keep working. `tests/site-layout.test.mjs` guards this layout: it fails if a page points at a file that isn't in `public/`, or if anything private ends up under it.

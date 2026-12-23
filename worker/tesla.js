@@ -92,7 +92,16 @@ function decodeTeslaAccountIdentifier(idToken) {
 // is single-use and expires in two minutes; it identifies which account is
 // linking and is not a session credential. Absent or expired, behavior is the
 // original one: a fresh account is created from the Tesla identity alone.
+// Tesla sign-in needs both client values; without them there is nothing to
+// redirect to (never a broken authorize URL with client_id=undefined).
+function isTeslaConfigured(env) {
+  return !!(env.TESLA_CLIENT_ID && env.TESLA_CLIENT_SECRET);
+}
+
 async function startOAuth(request, env) {
+  if (!isTeslaConfigured(env)) {
+    return Response.json({ error: 'tesla_not_configured' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+  }
   const linkToken = new URL(request.url).searchParams.get('link');
   let existingUserId = null;
   if (linkToken) {
@@ -182,6 +191,9 @@ async function handleCallback(request, env) {
   const code = url.searchParams.get('code');
   const state = url.searchParams.get('state');
   const frontend = env.FRONTEND_URL;
+  if (!isTeslaConfigured(env)) {
+    return Response.json({ error: 'tesla_not_configured' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+  }
 
   if (error) {
     return Response.redirect(`${frontend}?tesla=cancelled`, 302);
@@ -349,7 +361,8 @@ async function apiMe(request, env) {
       avatar_url: user.avatar_url || null,
       avatar_source: avatarSource(user)
     },
-    tesla: { connected: !!connection && connection.status === 'active' },
+    // available: false until the Tesla client credentials are configured (the page hides Link Tesla).
+    tesla: { connected: !!connection && connection.status === 'active', available: isTeslaConfigured(env) },
     // The one-time Tesla Sync invitation (worker/onboarding.js): 'pending'
     // means offer it now; null for every account that existed before it.
     onboarding: { tesla_sync: TESLA_SYNC_STATES.includes(user.tesla_sync_onboarding) ? user.tesla_sync_onboarding : null }
@@ -450,6 +463,7 @@ async function apiDeleteData(request, env) {
 
 export const tesla = {
   startOAuth,
+  isTeslaConfigured,
   handleCallback,
   handleStatus,
   handleDisconnect,

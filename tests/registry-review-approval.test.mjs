@@ -563,7 +563,7 @@ async function run() {
     check('the counted-ride definition itself is unchanged (a counted, non-superseded ride)', /WHERE t\.robotaxi_vehicle_id = \$\{alias\}\.id AND \$\{COUNTED_RIDES_WHERE\}/.test(rideStatusSrc));
     check('public eligibility is visibility public AND registryEvidenceSql, nothing else', /visibility = 'public' AND \$\{registryEvidenceSql\(alias\)\}/.test(rideStatusSrc));
     // migrations/0025: a sighting-origin vehicle is also backed by a moderator's recorded approval (approval_basis).
-    check('registryEvidenceSql is a counted ride OR (sighting origin AND (a non-empty vin OR a recorded approval)) — no other alternative', /\(\$\{countedRideExistsSql\(alias\)\}\s+OR \(\$\{alias\}\.origin = 'sighting' AND \(\(\$\{alias\}\.vin IS NOT NULL AND \$\{alias\}\.vin <> ''\)\s+OR \$\{alias\}\.approval_basis IS NOT NULL\)\)\)/.test(rideStatusSrc));
+    check('registryEvidenceSql is a counted ride OR (sighting origin AND (a non-empty vin OR a recorded approval)) OR (restored, origin unknown, with a recorded approval — migrations/0063) — no other alternative', /\(\$\{countedRideExistsSql\(alias\)\}\s+OR \(\$\{alias\}\.origin = 'sighting' AND \(\(\$\{alias\}\.vin IS NOT NULL AND \$\{alias\}\.vin <> ''\)\s+OR \$\{alias\}\.approval_basis IS NOT NULL\)\)\s+OR \(\$\{alias\}\.origin_unknown = 1 AND \$\{alias\}\.recovery_source IS NOT NULL\s+AND \$\{alias\}\.approval_basis IS NOT NULL\)\)`;/.test(rideStatusSrc));
     check('worker/db.js imports the real gate rather than defining its own copy', /import \{[^}]*publicVehicleEligibleSql[^}]*\}\s*from\s*'\.\/ride-status\.js'/.test(dbSrc) && !/^function publicVehicleEligibleSql/m.test(dbSrc));
   }
 

@@ -67,7 +67,7 @@ async function run() {
     globalThis.fetch = async u => {
       const s = String(u);
       if (s.startsWith('https://oauth2.googleapis.com/token')) return Response.json({ access_token: 'at' });
-      if (s.startsWith('https://www.googleapis.com/oauth2/v3/userinfo')) return Response.json({ sub: 'g-1', email: 'm@example.com', name: 'Mod Erator' });
+      if (s.startsWith('https://www.googleapis.com/oauth2/v3/userinfo')) return Response.json({ sub: 'g-1', email: 'm@example.com', email_verified: true, name: 'Mod Erator' });
       throw new Error('unexpected network call: ' + s);
     };
     try {

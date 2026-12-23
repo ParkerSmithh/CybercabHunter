@@ -44,7 +44,7 @@ let sub = 'sub-new';
 globalThis.fetch = async (url, init) => {
   const u = String(url);
   if (u.startsWith('https://oauth2.googleapis.com/token')) return Response.json({ access_token: 'test-access' });
-  if (u.includes('/userinfo')) return Response.json({ sub, email: `${sub}@example.com`, name: 'New Rider' });
+  if (u.includes('/userinfo')) return Response.json({ sub, email: `${sub}@example.com`, email_verified: true, name: 'New Rider' });
   return realFetch(url, init);
 };
 // The website's Google sign-in, end to end through the Worker: the callback's Location.

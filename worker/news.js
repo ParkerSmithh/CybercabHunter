@@ -35,8 +35,9 @@ import { SERVICE_AREAS, serviceAreaFor } from './service-areas.js';
 //      thumbs/<story id>.webp, served from /news-img/<story id>.webp. No
 //      transformation available -> no thumbnail (never a full-size image);
 //   5. once a day: deletes stories older than 30 days and their thumbnails
-//      (pruneOld); once a month: deletes thumbnails whose story is gone
-//      (sweepOrphans).
+//      (pruneOld), except the archive restored after the Dec 2026 data loss
+//      (recovery_source, kept for good); once a month: deletes thumbnails
+//      whose story is gone (sweepOrphans).
 // Each tick is logged (KV news:last_run; the last prune and sweep too).
 //
 // Excerpts are the feed's own description, tags stripped, at most 280
@@ -520,7 +521,8 @@ export async function runNewsTick(env, { fetchImpl = fetch, nowMs = Date.now() }
 async function recluster(sql, nowMs, days, keywords) {
   if (!keywords) keywords = (await config(sql)).major_keywords;
   const since = new Date(nowMs - days * 864e5).toISOString();
-  const { results } = await sql.prepare(`SELECT id, title, excerpt, source, published_at, featured, ai_major, cluster_id, source_count, importance FROM news_articles WHERE published_at >= ?`).bind(since).all();
+  // Restored stories keep the clusters and importance they were published with.
+  const { results } = await sql.prepare(`SELECT id, title, excerpt, source, published_at, featured, ai_major, cluster_id, source_count, importance FROM news_articles WHERE published_at >= ? AND recovery_source IS NULL`).bind(since).all();
   const rows = results || [];
   const next = clusterAndScore(rows, { keywords });
   const updates = rows.filter(r => { const n = next[r.id]; return n && (n.cluster_id !== r.cluster_id || n.source_count !== r.source_count || n.importance !== r.importance); })
@@ -674,11 +676,12 @@ export async function processThumbs(env, { fetchImpl = fetch, limit = THUMBS_PER
 
 // ---------- retention ----------
 // Stories older than 30 days go, with their thumbnails (hidden or featured
-// alike: no story is exempt).
+// alike). The one exemption: stories restored from the public archive after
+// the Dec 2026 database loss (recovery_source, migrations/0064) are kept.
 export async function pruneOld(env, nowMs = Date.now()) {
   const sql = env.cybercabhunter_db;
   const cutoff = new Date(nowMs - MAX_AGE_DAYS * 864e5).toISOString();
-  const { results } = await sql.prepare(`SELECT id, thumb_key FROM news_articles WHERE published_at < ?`).bind(cutoff).all();
+  const { results } = await sql.prepare(`SELECT id, thumb_key FROM news_articles WHERE published_at < ? AND recovery_source IS NULL`).bind(cutoff).all();
   const rows = results || [];
   const keys = rows.map(r => r.thumb_key).filter(Boolean);
   let thumbs = 0;

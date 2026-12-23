@@ -305,7 +305,7 @@ export async function apiGetPublicSightingPhoto(request, env, publicId) {
   if (!PUBLIC_ID_RE.test(publicId)) return notFound();
   const sql = env.cybercabhunter_db;
   const row = await db.getPublicSightingPhoto(sql, publicId);
-  if (!row) return notFound();
+  if (!row) return archivedSightingPhoto(env, publicId);
   const object = await env.EVIDENCE_BUCKET.get(row.evidence_ref);
   if (!object) {
     try { await db.clearSightingPhotos(sql, [row.submission_id]); } catch (e) { /* retried on the next request */ }
@@ -372,4 +372,59 @@ export async function deleteSightingPhotoByPublicId(env, publicId, moderatorId) 
   const submissionId = await db.getSubmissionIdByPublicId(env.cybercabhunter_db, publicId);
   if (!submissionId) return notFound();
   return deleteSightingPhoto(env, submissionId, moderatorId);
+}
+
+// ---- Archived sightings (migrations/0064) ----------------------------------
+// Public gallery sightings recovered after the Dec 2026 database loss, exactly
+// as the public API served them (no author, no submission, no precise
+// location — the public payload had none). Shown as archived; they are part of
+// the recorded totals already and are never counted again. Photos live in the
+// evidence bucket under archived-sightings/ and are reachable only through
+// their row here, at the same URL the gallery used.
+const ARCHIVE_PAGE = 48;
+
+// GET /api/sightings/archived?city=&cursor=&limit= — newest first.
+export async function apiListArchivedSightings(request, env) {
+  const params = new URL(request.url).searchParams;
+  const limit = Math.min(Math.max(Number(params.get('limit')) || ARCHIVE_PAGE, 1), ARCHIVE_PAGE);
+  const where = [], binds = [];
+  const cityParam = params.get('city');
+  if (cityParam && cityParam !== 'all') {
+    const area = serviceAreaFor(cityParam);
+    if (!area) return Response.json({ success: false, error: 'invalid_city' }, { status: 400 });
+    where.push('lower(city) = ?'); binds.push(area.name.toLowerCase());
+  }
+  const cursor = String(params.get('cursor') || '');
+  const m = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)\|([0-9a-f]{32})$/.exec(cursor);
+  if (cursor && !m) return Response.json({ success: false, error: 'invalid_cursor' }, { status: 400 });
+  if (m) { where.push('(spotted_at < ? OR (spotted_at = ? AND id < ?))'); binds.push(m[1], m[1], m[2]); }
+  try {
+    const { results } = await env.cybercabhunter_db.prepare(`SELECT id, city, location, plate, cybercab, spotted_at, time_zone, photo_key
+      FROM archived_sightings ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
+      ORDER BY spotted_at DESC, id DESC LIMIT ?`).bind(...binds, limit + 1).all();
+    const rows = (results || []).slice(0, limit);
+    const last = rows[rows.length - 1];
+    return Response.json({
+      archived: true,
+      note: 'Recovered from the public gallery after the December 2026 data loss. Shown as they were published.',
+      sightings: rows.map(r => ({
+        id: r.id, image_url: r.photo_key ? `/api/sightings/${r.id}/photo` : null, city: r.city, location: r.location,
+        plate: r.plate, cybercab: !!r.cybercab, spotted_at: r.spotted_at, time_zone: r.time_zone, archived: true
+      })),
+      next_cursor: (results || []).length > limit && last ? `${last.spotted_at}|${last.id}` : null
+    }, { headers: { 'Cache-Control': 'public, max-age=3600' } });
+  } catch (e) {
+    return Response.json({ success: false, error: 'archive_unavailable' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+  }
+}
+
+async function archivedSightingPhoto(env, publicId) {
+  let row = null;
+  try {
+    row = await env.cybercabhunter_db.prepare('SELECT photo_key FROM archived_sightings WHERE id = ? AND photo_key IS NOT NULL').bind(publicId).first();
+  } catch (e) { row = null; }
+  if (!row) return notFound();
+  const object = await env.EVIDENCE_BUCKET.get(row.photo_key);
+  if (!object) return notFound();
+  return imageResponse(object, 'public, max-age=86400');
 }

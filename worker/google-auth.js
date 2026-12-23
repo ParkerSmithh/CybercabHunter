@@ -64,8 +64,8 @@ export function sanitizeReturnPath(raw) {
 }
 
 async function startOAuth(request, env) {
-  if (!env.GOOGLE_CLIENT_ID) {
-    return Response.json({ error: 'google_signin_not_configured' }, { status: 503 });
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
+    return Response.json({ error: 'google_signin_not_configured' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
   }
 
   // The requested return page is kept server-side with the single-use state
@@ -149,6 +149,9 @@ async function handleCallback(request, env) {
   const code = url.searchParams.get('code');
   const state = url.searchParams.get('state');
   const frontend = env.FRONTEND_URL;
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
+    return Response.json({ error: 'google_signin_not_configured' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+  }
 
   if (error) {
     // A cancel inside the app's sign-in sheet goes back to the app (closing the sheet).
@@ -189,6 +192,11 @@ async function handleCallback(request, env) {
   }
   if (!profile.sub) {
     return fail('error');
+  }
+  // Only an address Google itself has verified may become (or reach) an
+  // account: moderator access, the Gmail allowlist and support all key on it.
+  if (!profile.email || profile.email_verified !== true) {
+    return fail('unverified_email');
   }
 
   const sql = env.cybercabhunter_db;

@@ -1,0 +1,22 @@
+-- Vehicles restored after the 2026-12-22 data loss.
+--
+-- On 2026-12-22 the production D1 database was deleted. The registry was
+-- rebuilt from genuine cached public GET /api/robotaxi-vehicles responses
+-- captured on 2026-12-05/07. Those responses carry each vehicle's public
+-- fields, but not its origin or its rides.
+--
+-- recovery_source: NULL for every vehicle created normally. For a restored
+--   vehicle it names the snapshot the row came from. It is only ever written
+--   by the restoration import, never by the application.
+-- origin_unknown: 1 only for restored vehicles whose original origin
+--   ('receipt' or 'sighting') cannot be deduced, because they had rides and
+--   those rides are lost. On those rows the origin column holds its schema
+--   default ('receipt') only because the column is NOT NULL; it is not a
+--   claim about the vehicle.
+--
+-- worker/ride-status.js registryEvidenceSql lets such a row stay public if it
+-- is restored, origin_unknown, public and has a moderator approval on record
+-- (approval_basis). This mirrors the evidence a public sighting-origin
+-- vehicle needs. Nothing changes for vehicles without recovery_source.
+ALTER TABLE robotaxi_vehicles ADD COLUMN recovery_source TEXT;
+ALTER TABLE robotaxi_vehicles ADD COLUMN origin_unknown INTEGER NOT NULL DEFAULT 0 CHECK (origin_unknown IN (0, 1));

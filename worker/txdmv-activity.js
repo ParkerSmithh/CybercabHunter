@@ -38,6 +38,7 @@
 
 import { classifyModel, centralDate, TESLA_AUTHORIZATION } from './txdmv.js';
 import { publicVehicleEligibleSql } from './ride-status.js';
+import { recoveredDmvPoints } from './recovery.js';
 
 const VPIC = 'https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVINValuesBatch/';
 const VPIC_BATCH = 20;   // VINs per vPIC call: ~70 KB of JSON, a few ms of CPU to parse
@@ -686,8 +687,14 @@ export function apiDmvGrowth(request, env, ctx) {
     const sql = env.cybercabhunter_db;
     const range = new URL(request.url).searchParams.get('range');
     const days = { '7d': 7, '30d': 30, '90d': 90 }[range] || null;
-    const latest = await sql.prepare('SELECT MAX(snapshot_date) AS d FROM dmv_snapshots').first();
-    if (!latest || !latest.d) return json({ range: range || 'all', points: [], enough_history: false });
+    const live = await sql.prepare('SELECT MAX(snapshot_date) AS d, MIN(snapshot_date) AS first FROM dmv_snapshots').first();
+    // The site's own exact snapshots recovered after the Dec 2026 database loss
+    // (migrations/0064), up to the first live snapshot. Their additions are the
+    // recorded ones where captured; null where unknown.
+    const recovered = (await recoveredDmvPoints(sql)).filter(p => !p.approx && (!live || !live.first || p.date < live.first));
+    const latestDate = live && live.d ? live.d : recovered.length ? recovered[recovered.length - 1].date : null;
+    if (!latestDate) return json({ range: range || 'all', points: [], enough_history: false });
+    const latest = { d: latestDate };
     const from = days ? new Date(Date.parse(`${latest.d}T12:00:00Z`) - days * 864e5).toISOString().slice(0, 10) : '0000';
     const [snaps, adds] = await sql.batch([
       sql.prepare(`SELECT s.snapshot_date AS date, s.total, s.cybercab_count AS cybercab, s.model_y_count AS model_y, e.status
@@ -697,7 +704,10 @@ export function apiDmvGrowth(request, env, ctx) {
     ]);
     const a = {};
     for (const r of adds.results || []) { a[r.date] = a[r.date] || Object.fromEntries(CLASSES.map(c => [c, 0])); a[r.date][CLASSES.includes(r.cls) ? r.cls : 'unknown'] += Number(r.n); }
-    const points = (snaps.results || []).map(s => ({ date: s.date, total: s.total, cybercab: s.cybercab, model_y: s.model_y, baseline: s.status === 'baseline', added: a[s.date] || null }));
+    const points = [
+      ...recovered.filter(p => p.date > from).map(p => ({ date: p.date, total: p.total, cybercab: p.cybercab, model_y: p.model_y, baseline: p.baseline, added: p.added, recovered: true })),
+      ...(snaps.results || []).map(s => ({ date: s.date, total: s.total, cybercab: s.cybercab, model_y: s.model_y, baseline: s.status === 'baseline', added: a[s.date] || null }))
+    ];
     return json({ range: range || 'all', points, enough_history: points.length >= 2 });
   });
 }
