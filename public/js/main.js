@@ -1284,6 +1284,7 @@ const CCC = (() => {
         cancelled: ['Sign-in was cancelled.', 'info'],
         invalid_state: ['Sign-in failed. Please try again.', 'error'],
         token_exchange_failed: ['Sign-in failed. Please try again.', 'error'],
+        unverified_email: ['Your Google account email isn’t verified yet. Verify it with Google, then try again.', 'error'],
         error: ['Sign-in failed. Please try again.', 'error']
       };
       const [msg, type] = messages[signinResult] || messages.error;

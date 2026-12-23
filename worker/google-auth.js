@@ -193,6 +193,11 @@ async function handleCallback(request, env) {
   if (!profile.sub) {
     return fail('error');
   }
+  // Only an address Google itself has verified may become (or reach) an
+  // account: moderator access, the Gmail allowlist and support all key on it.
+  if (!profile.email || profile.email_verified !== true) {
+    return fail('unverified_email');
+  }
 
   const sql = env.cybercabhunter_db;
   const userId = await db.findOrCreateUserByGoogleIdentity(sql, {

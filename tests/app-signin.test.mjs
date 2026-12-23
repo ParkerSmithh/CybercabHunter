@@ -42,7 +42,7 @@ const CHALLENGE = b64url(new Uint8Array(await webcrypto.subtle.digest('SHA-256',
 const realFetch = globalThis.fetch;
 const google = ({ tokenOk = true } = {}) => { globalThis.fetch = async url => {
   if (String(url).includes('oauth2.googleapis.com/token')) return tokenOk ? Response.json({ access_token: 'tok' }) : new Response('no', { status: 400 });
-  if (String(url).includes('userinfo')) return Response.json({ sub: 'google-sub-1', email: 'rider@example.com', name: 'Ada' });
+  if (String(url).includes('userinfo')) return Response.json({ sub: 'google-sub-1', email: 'rider@example.com', email_verified: true, name: 'Ada' });
   throw new Error('unexpected fetch ' + url);
 }; };
 const start = (env, qs) => googleAuth.startOAuth(new Request(`https://cybercabhunter.contactjoeclos.workers.dev/oauth/google/start${qs}`), env);

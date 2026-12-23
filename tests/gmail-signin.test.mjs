@@ -71,7 +71,7 @@ const authEnv = () => ({ TESLA_SESSIONS: fakeKV(), cybercabhunter_db: fakeD1(), 
 const realFetch = globalThis.fetch;
 const stubGoogle = () => { globalThis.fetch = async url => {
   if (String(url).includes('oauth2.googleapis.com/token')) return Response.json({ access_token: 'test-access' });
-  if (String(url).includes('userinfo')) return Response.json({ sub: 'google-sub-1', email: 'rider@example.com', name: 'Ada' });
+  if (String(url).includes('userinfo')) return Response.json({ sub: 'google-sub-1', email: 'rider@example.com', email_verified: true, name: 'Ada' });
   throw new Error('unexpected fetch ' + url);
 }; };
 const start = (env, qs) => googleAuth.startOAuth(new Request(`${WORKER_ORIGIN}/oauth/google/start${qs}`), env);

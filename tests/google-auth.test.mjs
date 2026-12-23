@@ -145,7 +145,7 @@ async function run() {
       }
       if (url === 'https://www.googleapis.com/oauth2/v3/userinfo') {
         check('userinfo call carries the access token as a bearer header', opts.headers.Authorization === 'Bearer google-access-token');
-        return new Response(JSON.stringify({ sub: 'google-sub-123', email: 'rider@example.com', name: 'Ada Rider', picture: 'https://example.com/photo.jpg' }), { status: 200 });
+        return new Response(JSON.stringify({ sub: 'google-sub-123', email: 'rider@example.com', email_verified: true, name: 'Ada Rider', picture: 'https://example.com/photo.jpg' }), { status: 200 });
       }
       throw new Error(`unexpected fetch to ${url}`);
     });
@@ -183,7 +183,7 @@ async function run() {
       if (url === 'https://oauth2.googleapis.com/token') {
         return new Response(JSON.stringify({ access_token: 'tok', expires_in: 3600 }), { status: 200 });
       }
-      return new Response(JSON.stringify({ sub: 'same-sub', email: 'a@example.com', name: 'A', picture: 'p' }), { status: 200 });
+      return new Response(JSON.stringify({ sub: 'same-sub', email: 'a@example.com', email_verified: true, name: 'A', picture: 'p' }), { status: 200 });
     });
     try {
       const start1 = await googleAuth.startOAuth(new Request('https://x/oauth/google/start'), env);

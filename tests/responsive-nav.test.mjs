@@ -54,7 +54,7 @@ for (const f of pages) {
   const tabs = head.split('class="site-nav')[1].split('</nav>')[0], bar = s.split('id="mobileBottomNav"')[1].split('</nav>')[0];
   check(`${f}: tabs and bottom bar link the seven pages, one menu button, the stylesheet and script`,
     order(tabs) === NAV.join() && order(bar) === NAV.join() && (head.match(/id="siteMenuButton"/g) || []).length === 1 && /aria-controls="siteMenu"/.test(head)
-    && /css\/site-nav\.css\?v=3/.test(s) && s.indexOf('css/site-nav.css') > s.indexOf('css/brand-type.css') && /js\/main\.js\?v=37/.test(s)
+    && /css\/site-nav\.css\?v=3/.test(s) && s.indexOf('css/site-nav.css') > s.indexOf('css/brand-type.css') && /js\/main\.js\?v=38/.test(s)
     && !/id="mobileBottomNav"[^>]*class="[^"]*(lg:hidden|\bflex\b)/.test(s) && !/hidden lg:flex items-center gap-8/.test(s));
 }
 
