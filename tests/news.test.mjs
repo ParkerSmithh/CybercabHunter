@@ -19,7 +19,7 @@
 import worker from '../worker/index.js';
 import { makeEnv, makeCheck } from './helpers/env.mjs';
 import { fakeR2 } from './helpers/d1-sqlite.mjs';
-import { DEFAULT_MAJOR_KEYWORDS, aiVerdict, parseVerdict, runNewsIngest, runNewsTick, parseFeed, canonicalUrl, clusterAndScore, extractImage, parseRobots, robotsAllows, makeThumb, processThumbs, pruneOld, sweepOrphans, thumbKey, NEWS_CRON, FEEDS } from '../worker/news.js';
+import { DEFAULT_MAJOR_KEYWORDS, AI_MODEL, aiAnswerText, aiVerdict, parseVerdict, runNewsIngest, runNewsTick, parseFeed, canonicalUrl, clusterAndScore, extractImage, parseRobots, robotsAllows, makeThumb, processThumbs, pruneOld, sweepOrphans, thumbKey, NEWS_CRON, FEEDS } from '../worker/news.js';
 import fs from 'node:fs';
 
 const t = makeCheck();
@@ -324,7 +324,7 @@ async function run() {
       e.env.AI = mockAI(answer);
       const lg = await runNewsIngest(e.env, { fetchImpl: aiWeb(), nowMs: NOW });
       check(`AI "${label}" on the rules-score-1 story -> importance ${expect}; reason stored and logged`, imp(e, /Lamar/).importance === expect && imp(e, /Lamar/).ai_major === (expect === 2 ? 1 : 0) && imp(e, /Lamar/).ai_reason && lg.ai.checked === 1 && lg.ai.verdicts[0].reason === imp(e, /Lamar/).ai_reason);
-      check(`...only that story was sent to the model (scores 0 and 2 skip it): ${label}`, e.env.AI.calls.length === 1 && /Lamar/.test(e.env.AI.calls[0].text) && /llama/.test(e.env.AI.calls[0].model) && imp(e, /Registry/).importance === 2 && imp(e, /Registry/).ai_major === null && imp(e, /Capitol/).importance === 0 && imp(e, /Capitol/).ai_major === null);
+      check(`...only that story was sent to the model (scores 0 and 2 skip it): ${label}`, e.env.AI.calls.length === 1 && /Lamar/.test(e.env.AI.calls[0].text) && e.env.AI.calls[0].model === '@cf/openai/gpt-oss-20b' && imp(e, /Registry/).importance === 2 && imp(e, /Registry/).ai_major === null && imp(e, /Capitol/).importance === 0 && imp(e, /Capitol/).ai_major === null);
     }
     {
       const e = await makeApp();
@@ -341,6 +341,25 @@ async function run() {
       let hang = false;
       try { await aiVerdict({ AI: { run: () => new Promise(() => {}) } }, { title: 'x' }, { timeoutMs: 30 }); } catch (err) { hang = err.message === 'ai_timeout'; }
       check('AI timeout: the call gives up (ai_timeout) instead of hanging the ingest', hang);
+      // gpt-oss-20b (the retired llama-3.1-8b-instruct's replacement): OpenAI chat-completions shape.
+      const chat = (content, finish = 'stop', reasoning = 'This is fleet growth. So answer: major: fleet') => ({ object: 'chat.completion', choices: [{ index: 0, finish_reason: finish, message: { role: 'assistant', content, reasoning, reasoning_content: reasoning } }], usage: { prompt_tokens: 345, completion_tokens: 179 } });
+      let sent = null;
+      const v1 = await aiVerdict({ AI: { run: async (model, input) => { sent = { model, input }; return chat('major: fleet growth (120 new Cybercabs registered)【analysis to=final'); } } }, { title: 'Tesla Adds 120 Cybercabs', excerpt: 'Registry grew.' });
+      check('gpt-oss answer read from choices[0].message.content; a leaked channel marker is cut from the reason', v1.major === true && v1.reason === 'fleet growth (120 new Cybercabs registered)');
+      check('request: the current model, system + user messages, low reasoning effort, room for reasoning plus the answer, temperature 0', AI_MODEL === '@cf/openai/gpt-oss-20b' && sent.model === AI_MODEL && sent.input.messages.length === 2 && sent.input.messages[0].role === 'system' && sent.input.reasoning.effort === 'low' && sent.input.max_tokens >= 400 && sent.input.temperature === 0);
+      check('the reasoning text is never taken as the answer', aiAnswerText(chat(null)) === '' && (await aiVerdict({ AI: { run: async () => chat(null) } }, { title: 'x' }).catch(e => e.message)) === 'ai_unparseable');
+      check('reasoning that used the whole budget: ai_truncated (no verdict invented)', (await aiVerdict({ AI: { run: async () => chat(null, 'length') } }, { title: 'x' }).catch(e => e.message)) === 'ai_truncated');
+      check('not-major from gpt-oss parses; the old { response } shape still parses', (await aiVerdict({ AI: { run: async () => chat('not-major: routine app update') } }, { title: 'x' })).major === false && aiAnswerText({ response: 'major: x' }) === 'major: x' && aiAnswerText('major: y') === 'major: y');
+      {
+        const t = await makeApp();
+        t.env.AI = mockAI(() => chat(null, 'length'));
+        const lgT = await runNewsIngest(t.env, { fetchImpl: aiWeb(), nowMs: NOW });
+        check('a truncated answer during ingest: the rules score stands (1), logged as ai_truncated, ingest completes', imp(t, /Lamar/).importance === 1 && imp(t, /Lamar/).ai_major === null && lgT.new === 3 && lgT.ai.verdicts[0].error === 'ai_truncated');
+        const m = await makeApp();
+        m.env.AI = mockAI(() => chat('major: a crash is a safety event'));
+        await runNewsIngest(m.env, { fetchImpl: aiWeb(), nowMs: NOW });
+        check('a gpt-oss "major" verdict during ingest promotes the rules-score-1 story to 2 and stores the reason', imp(m, /Lamar/).importance === 2 && imp(m, /Lamar/).ai_major === 1 && imp(m, /Lamar/).ai_reason === 'a crash is a safety event');
+      }
       check('the verdict parser: "major: …" / "not-major: …", markdown tolerated, anything else rejected', parseVerdict('**Major**: fleet growth').major === true && parseVerdict('**Major**: fleet growth').reason === 'fleet growth' && parseVerdict('Not major - app update').major === false && parseVerdict('maybe?') === null);
     }
 

@@ -60,9 +60,15 @@ const KV_NEXT_FEED = 'news:next_feed';
 const KV_PRUNE = 'news:last_prune';
 const KV_SWEEP = 'news:last_sweep';
 const KV_RESCORE = 'news:last_rescore';
-export const AI_MODEL = '@cf/meta/llama-3.1-8b-instruct';
+// Workers AI text model for the Major check. @cf/meta/llama-3.1-8b-instruct
+// was retired (error 5028, deprecated 2026-05-30). gpt-oss-20b is a reasoning
+// model: reasoning cannot be turned off, so it runs at low effort with room
+// for the reasoning plus the one-line answer (~350 tokens in, ~180 out,
+// about 11 neurons a call; Workers AI Free allows 10,000 neurons a day).
+export const AI_MODEL = '@cf/openai/gpt-oss-20b';
 const AI_PER_TICK = 4;
-const AI_TIMEOUT_MS = 8000;
+const AI_TIMEOUT_MS = 15000;
+const AI_MAX_TOKENS = 800;
 const kvFeed = id => `news:feed:${id}`;
 const kvRobots = host => `news:robots:${host}`;
 const storyKey = it => `${String(it.source).toLowerCase()}|${[...titleTokens(it.title)].sort().join(' ')}`;
@@ -414,12 +420,28 @@ Examples:
 "Tesla Robotaxi App 26.8.3 Now Live on iOS" -> not-major: routine app update
 "Video Shows Man Stuck in Tesla Cybercab That Goes in Circles" -> not-major: viral clip, no fleet or regulatory significance
 Answer with exactly one line: "major: <short reason>" or "not-major: <short reason>".`;
+// The answer text of a Workers AI text-generation result. gpt-oss returns an
+// OpenAI chat completion (choices[0].message.content; its reasoning is in a
+// separate field and never read); older models returned { response }.
+// Throws ai_truncated when the token budget ran out before any answer.
+export function aiAnswerText(res) {
+  if (typeof res === 'string') return res;
+  if (!res || typeof res !== 'object') return '';
+  const choice = Array.isArray(res.choices) ? res.choices[0] : null;
+  if (choice) {
+    const content = choice.message && typeof choice.message.content === 'string' ? choice.message.content : '';
+    if (!content.trim() && choice.finish_reason === 'length') throw new Error('ai_truncated');
+    return content;
+  }
+  return typeof res.response === 'string' ? res.response : '';
+}
 // The model's answer -> {major, reason}, or null when it isn't one of the two.
 export function parseVerdict(text) {
   const line = String(text || '').split(/\r?\n/).map(l => l.trim().replace(/^[*"'`>\s-]+/, '')).find(Boolean) || '';
   const m = /^(not[\s-]?major|major)\b\s*[:\-–—]?\s*(.*)$/i.exec(line);
   if (!m) return null;
-  return { major: !/^not/i.test(m[1]), reason: m[2].replace(/^[*"`:\s\-–—]+/, '').replace(/["*`]+$/g, '').trim().slice(0, 200) };
+  // gpt-oss can leak a channel marker ("【analysis…") after the reason: cut it.
+  return { major: !/^not/i.test(m[1]), reason: m[2].replace(/【.*$/, '').replace(/^[*"`:\s\-–—]+/, '').replace(/["*`]+$/g, '').trim().slice(0, 200) };
 }
 export async function aiVerdict(env, story, { timeoutMs = AI_TIMEOUT_MS } = {}) {
   if (!env.AI || typeof env.AI.run !== 'function') throw new Error('ai_unavailable');
@@ -428,9 +450,9 @@ export async function aiVerdict(env, story, { timeoutMs = AI_TIMEOUT_MS } = {}) 
   try {
     const res = await Promise.race([env.AI.run(AI_MODEL, {
       messages: [{ role: 'system', content: AI_SYSTEM }, { role: 'user', content: `Headline: ${story.title}\nExcerpt: ${story.excerpt || '(none)'}` }],
-      max_tokens: 60, temperature: 0
+      max_tokens: AI_MAX_TOKENS, temperature: 0, reasoning: { effort: 'low' }
     }), timeout]);
-    const v = parseVerdict(res && typeof res === 'object' ? res.response : res);
+    const v = parseVerdict(aiAnswerText(res));
     if (!v) throw new Error('ai_unparseable');
     return v;
   } finally { clearTimeout(timer); }
