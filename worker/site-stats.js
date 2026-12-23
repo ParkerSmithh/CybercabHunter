@@ -1,4 +1,7 @@
 // Headline totals only. Lists, maps and time-window statistics stay live.
+// Recovered totals (worker/recovery.js) carry forward: recorded value + live
+// activity since the restoration import.
+import { activeBaselines, applyCounterBaselines } from './recovery.js';
 const KEYS = ['sightings_all_time', 'cybercabs_spotted', 'rides_total'];
 export async function getSiteStatCounters(sql) {
   await sql.prepare(`INSERT OR IGNORE INTO site_stat_counters(key, value, updated_at)
@@ -13,5 +16,5 @@ export async function getSiteStatCounters(sql) {
       counters[key] = value;
     }
   }
-  return counters;
+  return applyCounterBaselines(counters, await activeBaselines(sql, 'counter:'));
 }

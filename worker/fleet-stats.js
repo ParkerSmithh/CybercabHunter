@@ -43,6 +43,7 @@
 
 import { COUNTED_RIDES_WHERE, RIDES_FROM, publicVehicleEligibleSql } from './ride-status.js';
 import { DEFAULT_CITY, SERVICE_AREAS, serviceAreaFor } from './service-areas.js';
+import { mergeFareStats, rideBaseline } from './recovery.js';
 
 export const FARE_MIN_RIDES = 1;
 // The cities with a fleet panel (Zones, homepage, Fleet ETA). Dallas added for
@@ -68,11 +69,6 @@ export async function computeFleetCounts(sql, cityName) {
   return { cybercabs: Number(row ? row.cybercabs : 0) };
 }
 
-function median(sorted) {
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-}
-const round2 = n => Math.round(n * 100) / 100;
 
 // THE city ride sample (see FARES above): counted rides on a publicly eligible
 // vehicle in the city, or with no vehicle and the city as their own service
@@ -100,18 +96,17 @@ export async function computeFareStats(sql, cityName, nowMs = Date.now()) {
   `).bind(city, city).all();
   const rides = (results || []).map(r => ({ fare: Number(r.fare_cents) / 100, miles: Number(r.miles) }))
     .filter(r => Number.isFinite(r.fare) && r.fare >= 0 && Number.isFinite(r.miles) && r.miles > 0);
-  const base = { rides: rides.length, min_rides: FARE_MIN_RIDES, computed_at: new Date(nowMs).toISOString(), sources: rides.length ? ['cybercabhunter_rides'] : [] };
-  if (rides.length < FARE_MIN_RIDES) return { ...base, median_fare: null, average_fare: null, per_mile: null };
-  const fares = rides.map(r => r.fare).sort((a, b) => a - b);
-  const totalFare = fares.reduce((s, f) => s + f, 0);
-  const totalMiles = rides.reduce((s, r) => s + r.miles, 0);
-  return {
-    ...base,
-    median_fare: round2(median(fares)),
-    average_fare: round2(totalFare / fares.length),
-    per_mile: round2(totalFare / totalMiles)
-  };
+  // Recorded fares from before the Dec 2026 database loss (worker/recovery.js),
+  // combined exactly with the live rides; null median when both are present.
+  const recorded = await rideBaseline(sql, cityKeyOf(cityName));
+  const merged = mergeFareStats({ fares: rides.map(r => r.fare), miles: rides.reduce((s, r) => s + r.miles, 0) }, recorded);
+  const sources = [...(rides.length ? ['cybercabhunter_rides'] : []), ...(recorded && recorded.fare_rides ? ['recovered_history'] : [])];
+  const base = { rides: merged.rides, min_rides: FARE_MIN_RIDES, computed_at: new Date(nowMs).toISOString(), sources,
+    ...(recorded ? { recovered: { rides: Number(recorded.fare_rides) || 0, captured_at: recorded.captured_at } } : {}) };
+  if (merged.rides < FARE_MIN_RIDES) return { ...base, median_fare: null, average_fare: null, per_mile: null };
+  return { ...base, median_fare: merged.median_fare, average_fare: merged.average_fare, per_mile: merged.per_mile };
 }
+const cityKeyOf = name => (SERVICE_AREAS.find(a => a.name.toLowerCase() === String(name).toLowerCase()) || {}).key || String(name).toLowerCase();
 
 // The daily job: recompute and store the fare model for every supported city.
 export async function recomputeFleetStats(env, nowMs = Date.now()) {

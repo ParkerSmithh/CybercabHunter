@@ -145,7 +145,10 @@ try {
 const queriesUsed=[];
 await buildDaily({prepare(sql){queriesUsed.push(sql);return d1.prepare(sql);}}, now);
 assert(queriesUsed.every(sql => !/duplicate|strftime|GROUP BY hour|OFFSET/.test(sql)));
-assert.equal(queriesUsed.length,6);
+// 7: the six live queries + one primary-key lookup of at most two recovered days (migrations/0064).
+assert.equal(queriesUsed.length,7);
+const recoveredQuery = queriesUsed.find(sql => sql.includes('FROM recovered_daily'));
+assert(d1.query('EXPLAIN QUERY PLAN '+recoveredQuery,prior,today).every(row=>!/^SCAN recovered_daily/.test(row.detail)), 'recovered days are read by primary key');
 const dmvQuery = queriesUsed.find(sql => sql.includes('FROM dmv_av_vehicles'));
 assert(d1.query('EXPLAIN QUERY PLAN '+dmvQuery,prior,today).some(row=>row.detail.includes('idx_dmv_daily_new_date_model')),
   'Daily additions must search the partial date index, not baseline roster rows');

@@ -2,6 +2,7 @@ import { SERVICE_AREAS } from './service-areas.js';
 import { publicVehicleEligibleSql } from './ride-status.js';
 import { localDate } from './daily.js';
 import { shiftDate } from './push-policy.js';
+import { activeBaselines, applyCounterBaselines } from './recovery.js';
 
 const MAX_INPUT = 5000;
 const MIN_DATE = '2025-01-01';
@@ -12,7 +13,14 @@ const dayOf = time => time ? localDate(time) : null;
 const increment = (map, day) => map.set(day, (map.get(day) || 0) + 1);
 const firstDay = map => [...map.keys()].sort()[0] ?? null;
 
-export function buildFleetHistory({ registry, sightings, detections, dmv, headline }, through) {
+// recovered (optional, migrations/0064): what survived the Dec 2026 database
+// loss, for the 'all' scope only. restoreDay is the first day of the rebuilt
+// database; before it, a day with no recovered value is null (unknown), never
+// zero. detections: day -> recorded camera detections (complete Daily days);
+// dmv: day -> Cybercabs on the TxDMV roster (exact snapshots only);
+// sightingsBase: the recorded lifetime sightings total the cumulative line
+// continues from after restoreDay.
+export function buildFleetHistory({ registry, sightings, detections, dmv, headline, recovered = null }, through) {
   const fromDate = time => {
     const day = dayOf(time);
     return day && day >= MIN_DATE && day <= through ? day : null;
@@ -45,7 +53,15 @@ export function buildFleetHistory({ registry, sightings, detections, dmv, headli
     if (scope === 'all') for (const row of dmv) {
       if (row.snapshot_date >= MIN_DATE && row.snapshot_date <= through) roster.set(row.snapshot_date, row.cybercab_count);
     }
+    const rec = scope === 'all' && recovered ? recovered : null;
+    if (rec) {
+      for (const [day, n] of rec.detections) if (day >= MIN_DATE && day <= through) cameras.set(day, (cameras.get(day) || 0) + n);
+      for (const [day, n] of rec.dmv) if (day >= MIN_DATE && day <= through && !roster.has(day)) roster.set(day, n);
+    }
     const starts = [firstDay(fleet), firstDay(observed), firstDay(cameras), firstDay(roster)];
+    // The cumulative line restarts from the recorded total on the first rebuilt day.
+    const sightingsBase = rec && Number.isInteger(rec.sightingsBase) ? rec.sightingsBase : null;
+    if (sightingsBase !== null && rec.restoreDay <= through && (!starts[1] || starts[1] > rec.restoreDay)) starts[1] = rec.restoreDay;
     const start = starts.filter(Boolean).sort()[0];
     const milestones = [];
     if (scope !== 'dallas' && through >= '2026-09-03') milestones.push({ day: '2026-09-03', label: 'Austin Cybercab public service began' });
@@ -60,16 +76,20 @@ export function buildFleetHistory({ registry, sightings, detections, dmv, headli
     }
     if (firstDallas) milestones.push({ day: firstDallas, label: 'First dated Dallas Cybercab registry entry or approved sighting' });
     const rows = [];
-    let fleetCount = 0, cumulative = 0;
+    let fleetCount = 0, cumulative = sightingsBase ?? 0;
     for (let day = start; day && day <= through; day = shiftDate(day, 1)) {
+      const lost = rec && day < rec.restoreDay;   // inside the lost period
       const count = observed.get(day) || 0;
-      cumulative += count;
+      if (!lost) cumulative += count;
       fleetCount += fleet.get(day) || 0;
       const on = i => starts[i] && day >= starts[i];
-      rows.push([day, on(0) ? fleetCount : null, on(1) ? cumulative : null, on(1) ? count : null,
-        on(2) ? cameras.get(day) || 0 : null, roster.get(day) ?? null]);
+      const detected = cameras.has(day) ? cameras.get(day) : (lost ? null : 0);
+      rows.push([day, on(0) ? fleetCount : null,
+        on(1) && !lost ? cumulative : null, on(1) && !lost ? count : null,
+        on(2) ? detected : null, roster.get(day) ?? null]);
     }
-    result[scope] = { through, rows, milestones, starts, headline_sightings: scope === 'all' ? headline : null };
+    result[scope] = { through, rows, milestones, starts, headline_sightings: scope === 'all' ? headline : null,
+      ...(rec ? { recovered: { restore_day: rec.restoreDay, sightings_base: sightingsBase, note: 'Days before the restore day come from recovered public data; a missing value is unknown, not zero.' } } : {}) };
   }
   return result;
 }
@@ -79,7 +99,10 @@ export async function recomputeFleetHistory(env, now = Date.now()) {
   const queries = await db.batch([
     db.prepare(`SELECT v.service_area AS city, v.model,
         COALESCE(v.approval_basis_set_at, (SELECT MAX(r.created_at) FROM robotaxi_vehicle_reviews r
-          WHERE r.robotaxi_vehicle_id = v.id AND r.action = 'approved_public')) AS approved_at
+          WHERE r.robotaxi_vehicle_id = v.id AND r.action = 'approved_public'),
+          -- Restored vehicles (migrations/0063) lost their approval records; the
+          -- date they were first recorded (created_at = first_seen_at) stands in.
+          CASE WHEN v.recovery_source IS NOT NULL THEN v.created_at END) AS approved_at
       FROM robotaxi_vehicles v WHERE ${publicVehicleEligibleSql('v')} LIMIT ${MAX_INPUT + 1}`),
     db.prepare(`SELECT s.reviewed_at, s.evidence_type, o.service_area AS city, v.model
       FROM submissions s
@@ -94,11 +117,15 @@ export async function recomputeFleetHistory(env, now = Date.now()) {
     db.prepare("SELECT value FROM site_stat_counters WHERE key = 'sightings_all_time'"),
     db.prepare('SELECT city, payload FROM fleet_history_series')
   ]);
+  const recovered = await loadRecovered(db);
   if (queries.some(query => query.results.length > MAX_INPUT)) throw Error('Fleet History source capacity exceeded');
   const [registry, sightings, detections, dmv, headline, prior] = queries.map(query => query.results);
   const previous = new Map(prior.map(row => [row.city, JSON.parse(row.payload)]));
   const through = shiftDate(localDate(now), -1);
-  const series = buildFleetHistory({ registry, sightings, detections, dmv, headline: headline[0]?.value ?? null }, through);
+  const liveHeadline = headline[0]?.value ?? null;
+  const counterBase = recovered ? recovered.counterBase : {};
+  const series = buildFleetHistory({ registry, sightings, detections, dmv, recovered,
+    headline: liveHeadline === null ? null : applyCounterBaselines({ sightings_all_time: liveHeadline }, counterBase).sightings_all_time }, through);
   const computed = new Date(now).toISOString();
   const writes = [];
   for (const [city, payload] of Object.entries(series)) {
@@ -118,6 +145,33 @@ export async function recomputeFleetHistory(env, now = Date.now()) {
   }
   const written = await db.batch(writes);
   return [...queries, ...written].reduce((sum, result) => sum + (result.meta.rows_read ?? 0), 0);
+}
+
+// The recovered layer for buildFleetHistory, or null before migration 0064 or
+// when nothing recovered is active.
+async function loadRecovered(db) {
+  try {
+    const [days, dmv, restore] = await db.batch([
+      db.prepare('SELECT date, cameras FROM recovered_daily WHERE complete = 1 AND cameras IS NOT NULL'),
+      db.prepare('SELECT date, cybercab FROM recovered_dmv_points WHERE approx = 0'),
+      db.prepare("SELECT payload FROM recovery_baselines WHERE key = 'restore:day' AND active = 1")
+    ]);
+    const restoreDay = restore.results[0] ? JSON.parse(restore.results[0].payload).day : null;
+    if (!restoreDay) return null;
+    const counterBase = await activeBaselines(db, 'counter:');
+    const sb = counterBase['counter:sightings_all_time'];
+    return {
+      restoreDay, counterBase,
+      detections: new Map(days.results.map(r => [r.date, Number(r.cameras)])),
+      dmv: new Map(dmv.results.map(r => [r.date, Number(r.cybercab)])),
+      // The line continues from the recorded total; only sightings approved
+      // after the restore are added to it (the headline does the same).
+      sightingsBase: sb ? Number(sb.payload.value) : null
+    };
+  } catch (e) {
+    if (/no such table/i.test(String(e && e.message))) return null;
+    throw e;
+  }
 }
 
 export async function apiFleetHistory(request, env, ctx) {

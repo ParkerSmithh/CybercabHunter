@@ -3,6 +3,7 @@
 import { PUBLIC_PHOTO_SIGHTING_SQL, PUBLIC_SIGHTINGS_FROM } from './db.js';
 import { publicVehicleEligibleSql } from './ride-status.js';
 import { usLocalParts } from './timezones.js';
+import { recoveredDays } from './recovery.js';
 
 export function localDate(value) {
   const ms = typeof value === 'number' ? value : Date.parse(/(?:Z|[+-]\d\d:\d\d)$/.test(value) ? value : value.replace(' ', 'T') + 'Z');
@@ -28,12 +29,17 @@ export async function buildDaily(sql, now = Date.now()) {
   const today = localDate(now), previous = shiftDate(today, -1);
   const days = [emptyDay(previous), emptyDay(today)], errors = {};
   const bounds = [midnight(previous), midnight(today), midnight(shiftDate(today, 1))];
+  // Days recovered after the Dec 2026 database loss (migrations/0064). Their
+  // counts are what Daily showed before the loss; live records are all newer,
+  // so a day's figure is recovered + live, except restored registry rows,
+  // which the recovered count already includes.
+  const recovered = await recoveredDays(sql, [previous, today]).catch(() => new Map());
   const sqlBounds = bounds.map(value => value.slice(0, 19).replace('T', ' '));
   await Promise.all([
     (async () => {
       // Read each eligible registry row once. Preserve Daily's earliest-entry
       // accounting with linear sets instead of one database scan per vehicle.
-      const { results } = await sql.prepare(`SELECT v.id, v.license_plate, v.vin, v.created_at FROM robotaxi_vehicles v WHERE ${eligibleCybercab}`).all();
+      const { results } = await sql.prepare(`SELECT v.id, v.license_plate, v.vin, v.created_at, v.recovery_source FROM robotaxi_vehicles v WHERE ${eligibleCybercab}`).all();
       const rows = (results || []).sort((a, b) => a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
       const vins = new Set(), plates = new Set(), counts = new Map();
       let first = null;
@@ -50,7 +56,7 @@ export async function buildDaily(sql, now = Date.now()) {
         if (duplicate) continue;
         const date = localDate(row.created_at);
         if (date && (!first || date < first)) first = date;
-        if (date) counts.set(date, (counts.get(date) || 0) + 1);
+        if (date && !(row.recovery_source && recovered.has(date))) counts.set(date, (counts.get(date) || 0) + 1);
       }
       for (const day of days) if (day.date >= (first || today)) day.registry = counts.get(day.date) || 0;
     })().catch(() => { errors.registry = 'Data temporarily unavailable'; }),
@@ -85,6 +91,15 @@ export async function buildDaily(sql, now = Date.now()) {
       for (const row of results || []) { const day = days.find(day => day.date === row.date); if (day && day.dmv !== null) { day.dmv += Number(row.n); day[row.model === 'cybercab' ? 'cybercab' : 'model_y'] += Number(row.n); } }
     })().catch(() => { errors.dmv = 'DMV data temporarily unavailable'; for (const day of days) day.dmv = day.cybercab = day.model_y = null; })
   ]);
+  for (const day of days) {
+    const r = recovered.get(day.date);
+    if (!r) continue;
+    for (const key of ['registry', 'dmv', 'sightings', 'cameras', 'cybercab', 'model_y']) {
+      if (r[key] === null || r[key] === undefined || errors[key === 'cybercab' || key === 'model_y' ? 'dmv' : key]) continue;
+      day[key] = Number(r[key]) + (Number(day[key]) || 0);
+    }
+    day.recovered = { complete: !!r.complete };
+  }
   return { today, timezone: 'America/Chicago', generated_at: new Date(now).toISOString(), errors, day: days[1], previous: days[0] };
 }
 

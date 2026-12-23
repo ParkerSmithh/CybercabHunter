@@ -34,6 +34,7 @@
 import { DMV_HISTORY, DMV_HISTORY_SOURCE } from './txdmv-history.js';
 import { publicVehicleEligibleSql } from './ride-status.js';
 import { usLocalParts } from './timezones.js';
+import { activeBaselines, recoveredDmvPoints } from './recovery.js';
 
 export const TXDMV_CRON = '30 11 * * *';          // 6:30 AM CDT / 5:30 AM CST
 const API = 'https://txmccs.txdmv.gov/api/TruckStop';
@@ -178,8 +179,20 @@ export async function apiDmvRegistrations(request, env, ctx) {
   try { attempt = JSON.parse((await env.TESLA_SESSIONS.get(STATUS_KEY)) || 'null'); } catch (e) { attempt = null; }
   const source = { name: 'TxDMV Motor Carrier Credentialing System (TxMCCS)', company: 'Tesla Robotaxi, LLC', authorization: TESLA_AUTHORIZATION, law: 'SB 2807' };
   try {
-    const { results: series } = await sql.prepare(`SELECT snapshot_date AS date, total, cybercab_count AS cybercab, model_y_count AS model_y, other_count AS other, polled_at FROM dmv_snapshots ORDER BY snapshot_date`).all();
-    const latest = series && series.length ? series[series.length - 1] : null;
+    const { results: liveSeries } = await sql.prepare(`SELECT snapshot_date AS date, total, cybercab_count AS cybercab, model_y_count AS model_y, other_count AS other, polled_at FROM dmv_snapshots ORDER BY snapshot_date`).all();
+    // Totals recovered after the Dec 2026 database loss (migrations/0064): the
+    // site's own exact snapshots up to the first live one, and the approximate
+    // pre-tracking history. The VIN roster was not recovered, so VIN-based
+    // counts only cover windows that start on or after the first live snapshot.
+    const recoveredPoints = await recoveredDmvPoints(sql);
+    const firstLive = liveSeries && liveSeries.length ? liveSeries[0].date : null;
+    const series = [
+      ...recoveredPoints.filter(p => !p.approx && (!firstLive || p.date < firstLive))
+        .map(p => ({ date: p.date, total: p.total, cybercab: p.cybercab, model_y: p.model_y, other: null, polled_at: p.polled_at, recovered: true })),
+      ...(liveSeries || [])
+    ];
+    const recoveredApprox = recoveredPoints.filter(p => p.approx).map(p => ({ date: p.date, total: p.total, cybercab: p.cybercab, model_y: p.model_y }));
+    const latest = series.length ? series[series.length - 1] : null;
     let body = { source, snapshot: null, tracking_since: null, series: [], new: null, matched: null, last_attempt: attempt ? { at: attempt.at, ok: !!attempt.ok } : null };
     if (latest) {
       const d30 = daysBefore(latest.date, 30), d7 = daysBefore(latest.date, 7);
@@ -201,29 +214,38 @@ export async function apiDmvRegistrations(request, env, ctx) {
       const trackingSince = series[0].date;
       // Before our first snapshot: the imported, approximate history (never after it).
       // (env.DMV_HISTORY_OVERRIDE: tests only; no such binding in production.)
-      const imported = Array.isArray(env.DMV_HISTORY_OVERRIDE) ? env.DMV_HISTORY_OVERRIDE : DMV_HISTORY;
+      const imported = Array.isArray(env.DMV_HISTORY_OVERRIDE) ? env.DMV_HISTORY_OVERRIDE : recoveredApprox.length ? recoveredApprox : DMV_HISTORY;
       const history = imported.filter(p => p.date < trackingSince).map(p => ({ ...p, approx: true }));
       const full = [...history, ...series.map(r => ({ date: r.date, total: r.total, cybercab: r.cybercab, model_y: r.model_y }))];
       // A window that starts before tracking began can't be counted by VIN; it's
       // the change in the counts over the window instead (approximate).
       const at = date => { let v = null; for (const p of full) { if (p.date <= date) v = p; else break; } return v || { total: 0, cybercab: 0, model_y: 0 }; };
       const delta = (from, key) => latest[key] - at(from)[key];
-      const byCount30 = !!history.length && d30 < trackingSince, byCount7 = !!history.length && d7 < trackingSince;
+      // With recovered snapshots before the live roster, VIN counting only covers
+      // windows from the first live snapshot (its VINs are all baseline); an
+      // earlier window is the change in the counts instead.
+      const vinSince = series[0].recovered ? firstLive || '9999-12-31' : null;
+      const byCount30 = (!!history.length && d30 < trackingSince) || (!!vinSince && d30 < vinSince);
+      const byCount7 = (!!history.length && d7 < trackingSince) || (!!vinSince && d7 < vinSince);
+      const recorded = latest.recovered ? (await activeBaselines(sql, 'dmv:registrations'))['dmv:registrations'] : null;
+      const recordedAtLatest = recorded && recorded.payload.snapshot && recorded.payload.snapshot.date === latest.date ? recorded.payload : null;
       body = {
         ...body,
-        snapshot: { date: latest.date, polled_at: latest.polled_at, total: latest.total, cybercab: latest.cybercab, model_y: latest.model_y, other: latest.other },
+        snapshot: { date: latest.date, polled_at: latest.polled_at, total: latest.total, cybercab: latest.cybercab, model_y: latest.model_y,
+          other: latest.other ?? (recordedAtLatest ? recordedAtLatest.snapshot.other : null), ...(latest.recovered ? { recovered: true } : {}) },
         tracking_since: trackingSince,
         history_source: history.length ? { ...DMV_HISTORY_SOURCE, from: history[0].date, until: trackingSince } : null,
         series: full,
-        new: {
+        // The figures recorded with the recovered latest snapshot, as they were published.
+        new: recordedAtLatest && recordedAtLatest.new ? recordedAtLatest.new : {
           d30: byCount30 ? delta(d30, 'total') : Number(f.d30) || 0,
           d7: byCount7 ? delta(d7, 'total') : Number(f.d7) || 0,
           cybercab_30d: byCount30 ? delta(d30, 'cybercab') : Number(f.cybercab_30d) || 0,
           model_y_30d: byCount30 ? delta(d30, 'model_y') : Number(f.model_y_30d) || 0,
           approx: byCount30
         },
-        matched: { count: Number(m.n) || 0, spotted_30d: Number(m.spotted) || 0 },
-        latest_update: null
+        matched: recordedAtLatest && recordedAtLatest.matched ? recordedAtLatest.matched : { count: Number(m.n) || 0, spotted_30d: Number(m.spotted) || 0 },
+        latest_update: recordedAtLatest ? recordedAtLatest.latest_update || null : null
       };
       // Its own query, so the panel still works if the tracker's tables are missing.
       try {

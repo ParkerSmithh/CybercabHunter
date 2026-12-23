@@ -1215,19 +1215,35 @@ async function getPublicRobotaxiVehicles(sql, { limit = 50, offset = 0, q = '', 
   }
   // last_data_at (when this vehicle's newest counted receipt data arrived) is
   // used only for ordering; the API does not return it.
+  // Recorded ride totals of vehicles whose rides were lost in the Dec 2026
+  // database loss (vehicle_ride_baselines, migrations/0064) plus live rides.
   const rows = await sql.prepare(`
-    SELECT * FROM (
+    SELECT * FROM (SELECT x.*,
+      live_trip_count + COALESCE(base_trip_count, 0) AS trip_count,
+      CASE WHEN base_first_ride_date IS NULL THEN live_first_ride_date WHEN live_first_ride_date IS NULL THEN base_first_ride_date
+           ELSE MIN(live_first_ride_date, base_first_ride_date) END AS first_ride_date,
+      CASE WHEN base_last_ride_date IS NULL THEN live_last_ride_date WHEN live_last_ride_date IS NULL THEN base_last_ride_date
+           ELSE MAX(live_last_ride_date, base_last_ride_date) END AS last_ride_date,
+      CASE WHEN live_total_distance IS NULL AND base_total_distance IS NULL THEN NULL
+           ELSE ROUND(COALESCE(live_total_distance, 0) + COALESCE(base_total_distance, 0), 1) END AS total_distance,
+      CASE WHEN base_service_areas IS NULL THEN live_service_areas WHEN live_service_areas IS NULL THEN base_service_areas
+           WHEN instr(',' || live_service_areas || ',', ',' || base_service_areas || ',') > 0 THEN live_service_areas
+           ELSE live_service_areas || ',' || base_service_areas END AS service_areas
+    FROM (
       SELECT v.id, v.provider, v.license_plate, v.model, v.color, v.service_area,
              v.first_seen_at, v.last_seen_at, v.verification_status, v.vin, v.approval_basis,
-             (SELECT COUNT(*) FROM ${physicalRidesFrom('v.id')}) AS trip_count,
-             (SELECT MIN(ride_date) FROM ${physicalRidesFrom('v.id')}) AS first_ride_date,
-             (SELECT MAX(ride_date) FROM ${physicalRidesFrom('v.id')}) AS last_ride_date,
-             (SELECT SUM(distance) FROM ${physicalRidesFrom('v.id')}) AS total_distance,
-             (SELECT GROUP_CONCAT(DISTINCT t.service_area) ${counted()}) AS service_areas,
-             (SELECT MAX(MAX(t.created_at, t.updated_at)) ${counted()}) AS last_data_at
+             (SELECT COUNT(*) FROM ${physicalRidesFrom('v.id')}) AS live_trip_count,
+             (SELECT MIN(ride_date) FROM ${physicalRidesFrom('v.id')}) AS live_first_ride_date,
+             (SELECT MAX(ride_date) FROM ${physicalRidesFrom('v.id')}) AS live_last_ride_date,
+             (SELECT SUM(distance) FROM ${physicalRidesFrom('v.id')}) AS live_total_distance,
+             (SELECT GROUP_CONCAT(DISTINCT t.service_area) ${counted()}) AS live_service_areas,
+             (SELECT MAX(MAX(t.created_at, t.updated_at)) ${counted()}) AS last_data_at,
+             b.trip_count AS base_trip_count, b.first_ride_date AS base_first_ride_date, b.last_ride_date AS base_last_ride_date,
+             b.total_distance AS base_total_distance, b.service_areas AS base_service_areas
       FROM robotaxi_vehicles v
+      LEFT JOIN vehicle_ride_baselines b ON b.vehicle_id = v.id
       WHERE ${publicVehicleEligibleSql('v')}${search}
-    )
+    ) x)
     ORDER BY ${order}, license_plate ASC, id ASC
     LIMIT ? OFFSET ?
   `).bind(...searchBinds, limit, offset).all();
@@ -1775,6 +1791,18 @@ async function getRobotaxiVehicleHistory(sql, vehicleId) {
   `).bind(vehicleId, vehicleId, vehicleId).first();
 }
 
+// Recorded ride totals for a vehicle whose rides were lost in the Dec 2026
+// database loss (migrations/0064), or null.
+async function getVehicleRideBaseline(sql, vehicleId) {
+  try {
+    return await sql.prepare(`SELECT trip_count, first_ride_date, last_ride_date, total_distance, service_areas
+      FROM vehicle_ride_baselines WHERE vehicle_id = ?`).bind(vehicleId).first();
+  } catch (e) {
+    if (/no such table/i.test(String(e && e.message))) return null;
+    throw e;
+  }
+}
+
 // ---- Robotaxi ride-history (ownerapi) connections: removed Nov 2026 ----
 // The table is dropped by migrations/0053 (docs/tesla-ride-sync.md).
 
@@ -1889,6 +1917,7 @@ export const db = {
   verifyRegistryVehicleVin,
   getRobotaxiVehicleReviews,
   getRobotaxiVehicleHistory,
+  getVehicleRideBaseline,
   createTeslaRideSyncConnection,
   getTeslaRideSyncConnectionByUserId,
   touchTeslaRideSyncRefresh,

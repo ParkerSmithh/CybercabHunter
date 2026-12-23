@@ -61,6 +61,21 @@ export async function rebuildVehicleTimelines(env, now = Date.now()) {
   ]);
   const vehicles = pub.results || [];
   const publicIds = new Set(vehicles.map(v => v.id));
+  // Recorded ride totals of vehicles whose rides were lost in the Dec 2026
+  // database loss (migrations/0064), merged into the one rides entry.
+  const recorded = await sql.prepare(`SELECT vehicle_id AS vid, trip_count AS n, first_ride_date AS first, last_ride_date AS last,
+      total_distance AS distance, service_areas AS areas FROM vehicle_ride_baselines`).all().catch(() => ({ results: [] }));
+  const liveRides = new Map((rides.results || []).map(r => [r.vid, r]));
+  for (const b of recorded.results || []) {
+    const r = liveRides.get(b.vid);
+    if (!r) { liveRides.set(b.vid, { ...b }); continue; }
+    r.n = Number(r.n) + Number(b.n);
+    if (b.first && (!r.first || b.first < r.first)) r.first = b.first;
+    if (b.last && (!r.last || b.last > r.last)) r.last = b.last;
+    r.distance = r.distance == null && b.distance == null ? null : Number(r.distance || 0) + Number(b.distance || 0);
+    r.areas = [r.areas, b.areas].filter(Boolean).join(',');
+  }
+  rides.results = [...liveRides.values()];
   // The existing plate rule: a plate links only when exactly one registry vehicle has it.
   const byPlate = new Map();
   for (const v of all.results || []) { const p = normalizePlate(v.license_plate || ''); if (p) byPlate.set(p, byPlate.has(p) ? null : v.id); }
