@@ -30,14 +30,14 @@
 	"kv_namespaces": [
 		{
 			"binding": "TESLA_SESSIONS",
-			"id": "3b4c90b3fd1b40efbc5722fea72d90c0"
+			"id": "bb0b0085795043b09645a4a61931c375"
 		}
 	],
 	"d1_databases": [
 		{
 			"binding": "cybercabhunter_db",
 			"database_name": "cybercabhunter-db",
-			"database_id": "1873d232-f799-4a4c-915a-615df4556841"
+			"database_id": "e8575cff-6962-4c1a-ad49-2ba04d357aa7"
 		}
 	],
 	"r2_buckets": [
