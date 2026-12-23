@@ -51,3 +51,75 @@ test('migration 0063 defaults keep every normally created vehicle unflagged', as
   assert.deepEqual({ ...row }, { recovery_source: null, origin_unknown: 0 });
   await assert.rejects(async () => d1.prepare(`UPDATE robotaxi_vehicles SET origin_unknown = 2 WHERE id = 'plain'`).run());
 });
+
+// ---- Moderation of the restored vehicles: hide, then re-approve -------------
+// The restored origin-unknown vehicles have no rides (they were lost with the
+// database). A moderator must still be able to take one down and bring it back
+// without inventing a ride, while an ordinary receipt vehicle with no counted
+// ride stays blocked exactly as before.
+const vid = n => `aaaaaaaa-0000-4000-8000-${String(n).padStart(12, '0')}`;
+async function modApp() {
+  const ctx = await makeEnv({ users: ['mod'] });
+  ctx.d1.exec(`UPDATE users SET role = 'moderator' WHERE id = 'mod'`);
+  await ctx.env.TESLA_SESSIONS.put('session:session-mod', JSON.stringify({ user_id: 'mod' }));
+  return ctx;
+}
+function reviewCall(ctx, id, action) {
+  return worker.fetch(new Request(`https://x/api/moderation/robotaxi-vehicles/${id}/review`, {
+    method: 'POST',
+    headers: { Origin: 'https://cybercabhunter.com', Authorization: 'Bearer session-mod', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action })
+  }), ctx.env, {});
+}
+const publicIds = async ctx => (await (await worker.fetch(new Request('https://cybercabhunter.com/api/robotaxi-vehicles'), ctx.env, { waitUntil() {}, passThroughOnException() {} })).json()).vehicles.map(v => v.id);
+const rideCount = async d1 => (await d1.prepare('SELECT COUNT(*) n FROM trips').first()).n;
+const sightingCount = async d1 => (await d1.prepare('SELECT COUNT(*) n FROM vehicle_observations').first()).n;
+
+test('a restored origin-unknown vehicle can be hidden and re-approved (with a VIN) without inventing rides or sightings', async () => {
+  const ctx = await modApp();
+  const r = vid(1);
+  insert(ctx.d1, r, { recovery_source: SNAP, origin_unknown: 1, vin: '7SA1234567890ABCD' });
+  assert.deepEqual(await publicIds(ctx), [r]);
+
+  const hide = await reviewCall(ctx, r, 'return_private');
+  assert.equal(hide.status, 200);
+  assert.deepEqual(await publicIds(ctx), [], 'hidden from the public registry');
+  const hidden = (await hide.json()).vehicle;
+  assert.equal(hidden.approval.state, 'eligible_for_approval');
+  assert.deepEqual(hidden.approval.blocking_reasons, []);
+
+  const back = await reviewCall(ctx, r, 'approve_cybercab');
+  assert.equal(back.status, 200);
+  assert.equal((await back.json()).vehicle.approval.state, 'public');
+  assert.deepEqual(await publicIds(ctx), [r], 'public again');
+  assert.equal(await rideCount(ctx.d1), 0, 'no ride invented');
+  assert.equal(await sightingCount(ctx.d1), 0, 'no sighting invented');
+  const actions = (await ctx.d1.prepare(`SELECT action FROM robotaxi_vehicle_reviews WHERE robotaxi_vehicle_id = ? ORDER BY rowid`).bind(r).all()).results.map(x => x.action);
+  assert.deepEqual(actions, ['returned_private', 'approved_public'], 'both steps audited');
+});
+
+test('a restored vehicle without a VIN is re-approved only by the manual action (the normal VIN rule)', async () => {
+  const ctx = await modApp();
+  const r = vid(2);
+  insert(ctx.d1, r, { recovery_source: SNAP, origin_unknown: 1, approval_basis: 'manual' });
+  assert.equal((await reviewCall(ctx, r, 'return_private')).status, 200);
+  const refused = await reviewCall(ctx, r, 'approve_cybercab');
+  assert.equal(refused.status, 409);
+  assert.deepEqual((await refused.json()).blocking_reasons, ['no_vin']);
+  assert.equal((await reviewCall(ctx, r, 'approve_manual')).status, 200);
+  assert.deepEqual(await publicIds(ctx), [r]);
+});
+
+test('ordinary moderation is unchanged: a receipt vehicle with no counted ride still cannot be approved', async () => {
+  const ctx = await modApp();
+  const plain = vid(3), flagOnly = vid(4), knownOrigin = vid(5);
+  insert(ctx.d1, plain, { visibility: 'private', approval_basis: null, vin: '7SA1234567890ABC1' });
+  insert(ctx.d1, flagOnly, { visibility: 'private', approval_basis: null, origin_unknown: 1, vin: '7SA1234567890ABC2' });
+  insert(ctx.d1, knownOrigin, { visibility: 'private', approval_basis: null, recovery_source: SNAP, vin: '7SA1234567890ABC3' });
+  for (const id of [plain, flagOnly, knownOrigin]) {
+    const res = await reviewCall(ctx, id, 'approve_cybercab');
+    assert.equal(res.status, 409, id);
+    assert.ok((await res.json()).blocking_reasons.includes('no_counted_rides'), id);
+  }
+  assert.deepEqual(await publicIds(ctx), []);
+});

@@ -105,8 +105,19 @@ export function recoveredOriginUnknownBacked(row) {
 // for a sighting-origin vehicle nothing more (the moderator's approval itself
 // is what then backs it publicly, via approval_basis above). A VIN is not
 // required here; the VIN-gated Approve Cybercab action adds that check itself.
+// A restored vehicle of unknown origin (recovery_source + origin_unknown, set
+// only by the Dec 2026 restoration import) stands where a sighting-origin
+// vehicle does: its original rides were lost with the database, so it can be
+// returned to private and re-approved without inventing a ride. Ordinary
+// receipt vehicles still need a counted ride.
 export function approvalEvidenceSql(alias) {
-  return `(${countedRideExistsSql(alias)} OR ${alias}.origin = 'sighting')`;
+  return `(${countedRideExistsSql(alias)} OR ${alias}.origin = 'sighting'
+    OR (${alias}.origin_unknown = 1 AND ${alias}.recovery_source IS NOT NULL))`;
+}
+
+// The same restored-vehicle approval exception for a row loaded in JavaScript.
+export function recoveredOriginUnknown(row) {
+  return row.origin_unknown === 1 && !!row.recovery_source;
 }
 
 // THE definition of public eligibility: a moderator has made the vehicle

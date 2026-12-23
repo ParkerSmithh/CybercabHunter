@@ -5,7 +5,7 @@
 import { getSiteStatCounters } from './site-stats.js';
 import { rideQueries } from './db-rides.js';
 import { gmailQueries } from './db-gmail.js';
-import { RIDES_FROM, COUNTED_RIDES_WHERE, registryEvidenceSql, approvalEvidenceSql, publicVehicleEligibleSql, physicalRidesFrom, recoveredOriginUnknownBacked } from './ride-status.js';
+import { RIDES_FROM, COUNTED_RIDES_WHERE, registryEvidenceSql, approvalEvidenceSql, publicVehicleEligibleSql, physicalRidesFrom, recoveredOriginUnknownBacked, recoveredOriginUnknown } from './ride-status.js';
 import { normalizePlate, sqlNormalizedPlate } from './plate.js';
 import { DEFAULT_CITY, SERVICE_AREAS, serviceAreaFor } from './service-areas.js';
 import { googlePicture } from './avatars.js';
@@ -1402,14 +1402,15 @@ function evaluateVehicleApproval(row) {
   // A sighting-origin vehicle has no ride by construction; a moderator's
   // approval stands in for it. A VIN is never required to approve (only the
   // VIN-gated approve_cybercab action adds 'no_vin', at the response level).
-  if (counted === 0 && !fromSighting) blocking.push('no_counted_rides');
+  const restoredUnknown = recoveredOriginUnknown(row);
+  if (counted === 0 && !fromSighting && !restoredUnknown) blocking.push('no_counted_rides');
   if (row.plate_vehicle_count > 1) blocking.push('duplicate_plate');
 
   if (counted > 0) notes.push('eligible_counted_ride_present');
   if (fromSighting) notes.push('added_from_sighting');
   if (row.needs_review_ride_count > 0) notes.push('needs_review_ride_present');
   if (counted === 0 && row.needs_review_ride_count === 0 && row.rejected_ride_count > 0) notes.push('rejected_only_history');
-  if (row.total_trip_count === 0 && !fromSighting) notes.push('no_rides_on_record');
+  if (row.total_trip_count === 0 && !fromSighting && !restoredUnknown) notes.push('no_rides_on_record');
 
   const isPublic = row.visibility === VEHICLE_VISIBILITY.PUBLIC;
   if (row.origin_unknown === 1) notes.push('restored_origin_unknown');
