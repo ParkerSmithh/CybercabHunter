@@ -14,6 +14,11 @@
 	// manages its DNS record and certificate). www redirects to it with a zone
 	// Redirect Rule, so static assets redirect too. GitHub Pages has no custom domain.
 	"routes": [{ "pattern": "cybercabhunter.com", "custom_domain": true }],
+	// Keep the workers.dev host and preview URLs on: the site's sign-in and moderation
+	// calls (public/js/main.js TESLA_WORKER_URL), the iOS app's Tesla OAuth origin and
+	// scripts/preview-upload.sh all use them. Declaring a route turns both off unless set.
+	"workers_dev": true,
+	"preview_urls": true,
 	"vars": {
 		"FRONTEND_URL": "https://cybercabhunter.com/",
 		"RECEIPT_DOMAIN": "cybercabhunter.com",
